@@ -6,329 +6,425 @@
     <title>ChemiDash: Escape the Lab</title>
     <style>
         /* ============================
-           CSS (화려한 네온 & 3D 스타일 배경)
+           CSS (공통 및 네온 스타일)
            ============================ */
         body {
-            margin: 0;
-            padding: 0;
-            /* 배경을 화려한 네온 그라데이션으로 변경 */
-            background: 
-                radial-gradient(circle at 15% 15%, rgba(0, 243, 255, 0.2) 0%, transparent 40%),
-                radial-gradient(circle at 85% 85%, rgba(255, 0, 255, 0.15) 0%, transparent 40%),
-                linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            margin: 0; padding: 0;
+            background: radial-gradient(circle at 15% 15%, rgba(0, 243, 255, 0.2) 0%, transparent 40%),
+                        radial-gradient(circle at 85% 85%, rgba(255, 0, 255, 0.15) 0%, transparent 40%),
+                        linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
             color: #fff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            touch-action: none;
-            overflow: hidden;
+            touch-action: none; overflow: hidden;
+            display: flex; justify-content: center; align-items: center; height: 100vh;
         }
 
-        #game-container {
-            position: relative;
-            display: flex;
+        /* 화면 전환용 클래스 */
+        .screen {
+            display: none;
             flex-direction: column;
             align-items: center;
-            width: 100%;
-            padding: 20px;
-            box-sizing: border-box;
+            justify-content: center;
+            width: 100%; height: 100%;
+            text-align: center;
         }
+        .active-screen { display: flex; }
 
-        /* 캔버스가 화면에 꽉 차게 반응형 처리 */
-        #gameCanvas {
-            width: 100%;
-            max-width: 520px; /* 원래 해상도(520px)까지만 커짐 */
-            height: auto;
-            background-color: transparent; 
-            border-radius: 12px;
-            box-shadow: 0 0 40px rgba(0, 243, 255, 0.15); /* 화려한 캔버스 글로우 */
-        }
-
-        /* 모바일 방향키 (조작버튼도 화려하게) */
-        #d-pad {
-            margin-top: 25px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .horizontal-btns { display: flex; gap: 70px; }
-
-        .dir-btn {
-            width: 65px;
-            height: 65px;
-            background: linear-gradient(145deg, rgba(0,243,255,0.1), rgba(0,150,255,0.2));
+        /* 시작 화면 & 튜토리얼 & 상점 디자인 */
+        h1 { font-size: 40px; color: #00f3ff; text-shadow: 0 0 15px #00f3ff; margin-bottom: 10px; }
+        h2 { color: #ff00ff; text-shadow: 0 0 10px #ff00ff; }
+        p { font-size: 16px; line-height: 1.6; max-width: 80%; }
+        
+        .main-btn {
+            background: rgba(0, 243, 255, 0.1);
             border: 2px solid #00f3ff;
             color: #00f3ff;
-            font-size: 26px;
-            border-radius: 16px;
+            padding: 15px 40px;
+            font-size: 20px; font-weight: bold;
+            border-radius: 12px;
+            margin: 10px;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0, 243, 255, 0.3);
-            transition: all 0.1s;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+            transition: all 0.2s;
+        }
+        .main-btn:hover, .main-btn:active { background: #00f3ff; color: #000; box-shadow: 0 0 25px #00f3ff; }
+
+        .shop-item {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 300px; padding: 10px 20px; margin: 10px 0;
+            background: rgba(255, 255, 255, 0.1); border-radius: 10px; border: 1px solid #fff;
         }
 
-        .dir-btn:active {
-            background: rgba(0, 243, 255, 0.6);
-            transform: translateY(2px);
-            box-shadow: 0 0 20px #00f3ff;
+        /* 게임 UI (HUD & 캔버스) */
+        #game-ui { position: relative; width: 100%; max-width: 520px; padding: 10px; box-sizing: border-box; }
+        
+        #hud {
+            display: flex; justify-content: space-between;
+            background: rgba(0, 0, 0, 0.5); padding: 10px 20px;
+            border-radius: 10px; border: 1px solid #00f3ff;
+            margin-bottom: 10px; font-weight: bold; font-size: 18px;
         }
+
+        #gameCanvas {
+            width: 100%; height: auto;
+            border-radius: 12px; box-shadow: 0 0 40px rgba(0, 243, 255, 0.15);
+        }
+
+        #d-pad { margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .horizontal-btns { display: flex; gap: 70px; }
+        .dir-btn {
+            width: 60px; height: 60px;
+            background: linear-gradient(145deg, rgba(0,243,255,0.1), rgba(0,150,255,0.2));
+            border: 2px solid #00f3ff; color: #00f3ff; font-size: 26px;
+            border-radius: 16px; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 243, 255, 0.3);
+        }
+        .dir-btn:active { background: rgba(0, 243, 255, 0.6); box-shadow: 0 0 20px #00f3ff; }
 
         /* 퀴즈 팝업창 */
         #quiz-popup {
-            position: absolute;
-            top: 10%;
-            width: 85%;
-            max-width: 320px;
-            background: rgba(15, 23, 42, 0.95);
-            border: 3px solid #ff00ff;
-            box-shadow: 0 0 30px rgba(255, 0, 255, 0.5);
-            padding: 25px;
-            text-align: center;
-            border-radius: 15px;
-            z-index: 10;
+            position: absolute; top: 15%; left: 50%; transform: translateX(-50%);
+            width: 85%; max-width: 320px;
+            background: rgba(15, 23, 42, 0.95); border: 3px solid #ff00ff;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.5); padding: 25px;
+            text-align: center; border-radius: 15px; z-index: 10; display: none;
         }
-        
-        .hidden { display: none; }
-
         .quiz-btn {
-            display: block;
-            width: 100%;
-            padding: 15px;
-            margin: 12px 0;
-            background: rgba(0, 243, 255, 0.1);
-            color: #00f3ff;
-            border: 1px solid #00f3ff;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
+            display: block; width: 100%; padding: 15px; margin: 12px 0;
+            background: rgba(0, 243, 255, 0.1); color: #00f3ff;
+            border: 1px solid #00f3ff; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer;
         }
-
-        .quiz-btn:hover, .quiz-btn:active {
-            background: #00f3ff;
-            color: #000;
-            box-shadow: 0 0 15px #00f3ff;
-        }
+        .quiz-btn:active { background: #00f3ff; color: #000; }
     </style>
 </head>
 <body>
 
-    <div id="game-container">
-        <!-- 퀴즈 팝업 UI -->
-        <div id="quiz-popup" class="hidden">
-            <h2 id="quiz-question" style="color: #ff00ff; text-shadow: 0 0 10px #ff00ff; margin-top:0;">[경고] 산성 가스 감지!</h2>
-            <p id="quiz-desc" style="font-size: 15px; line-height: 1.4;">이 가스를 중화시켜 무사히 통과하기 위해 필요한 물질은?</p>
-            <div id="quiz-options"></div>
+    <!-- 1. 시작 화면 -->
+    <div id="start-screen" class="screen active-screen">
+        <h1>ChemiDash</h1>
+        <h2>Escape the Lab</h2>
+        <p>미래형 사이버 연구소에 갇혔습니다.<br>화학 반응의 원리를 이용해 장애물을 돌파하세요!</p>
+        <button class="main-btn" onclick="switchScreen('tutorial-screen')">게임 시작</button>
+        <button class="main-btn" onclick="switchScreen('shop-screen')">아바타 상점</button>
+    </div>
+
+    <!-- 2. 게임 설명 (튜토리얼) 화면 -->
+    <div id="tutorial-screen" class="screen">
+        <h2>게임 조작법 & 규칙</h2>
+        <p>
+            🎮 <b>이동:</b> 화면 아래 방향키 또는 키보드(방향키/WASD)<br><br>
+            ☣️ <b>독가스:</b> 부딪히면 화학 퀴즈가 나옵니다. 정답을 맞혀 중화시키세요!<br><br>
+            💎 <b>원소 코인:</b> 맵 곳곳에 떨어진 코인을 모아 상점에서 아바타 색상을 바꿀 수 있습니다.<br><br>
+            🚩 <b>포탈:</b> 깃발에 도착하면 다음 단계로 넘어갑니다.
+        </p>
+        <button class="main-btn" onclick="startGame()">출발하기</button>
+    </div>
+
+    <!-- 3. 아바타 상점 화면 -->
+    <div id="shop-screen" class="screen">
+        <h2>아바타 상점</h2>
+        <p id="shop-coin-display">보유 코인: 0 💎</p>
+        
+        <div class="shop-item">
+            <span>시안 네온 (기본)</span>
+            <button class="main-btn" style="padding: 5px 15px; font-size: 14px;" onclick="equipColor('#00ffcc')">장착</button>
         </div>
+        <div class="shop-item">
+            <span>마젠타 핑크 (20 💎)</span>
+            <button class="main-btn" style="padding: 5px 15px; font-size: 14px;" onclick="buyColor('#ff00ff', 20)">구매</button>
+        </div>
+        <div class="shop-item">
+            <span>플라즈마 골드 (50 💎)</span>
+            <button class="main-btn" style="padding: 5px 15px; font-size: 14px;" onclick="buyColor('#ffd700', 50)">구매</button>
+        </div>
+        
+        <button class="main-btn" style="margin-top: 30px;" onclick="switchScreen('start-screen')">뒤로 가기</button>
+    </div>
 
-        <!-- 맵과 타일을 큼직하게 렌더링하기 위해 520x520 사용 -->
-        <canvas id="gameCanvas" width="520" height="520"></canvas>
-
-        <div id="d-pad">
-            <button class="dir-btn" id="btn-up">▲</button>
-            <div class="horizontal-btns">
-                <button class="dir-btn" id="btn-left">◀</button>
-                <button class="dir-btn" id="btn-right">▶</button>
+    <!-- 4. 게임 플레이 화면 -->
+    <div id="game-screen" class="screen">
+        <div id="game-ui">
+            <!-- HUD (상태창) -->
+            <div id="hud">
+                <span id="stage-display">STAGE 1</span>
+                <span id="coin-display">💎 0</span>
             </div>
-            <button class="dir-btn" id="btn-down">▼</button>
+
+            <!-- 퀴즈 팝업 -->
+            <div id="quiz-popup">
+                <h2 style="color: #ff00ff; text-shadow: 0 0 10px #ff00ff; margin-top:0;">[장애물 감지!]</h2>
+                <p id="quiz-desc" style="font-size: 15px; line-height: 1.4;">이 장애물을 통과하려면?</p>
+                <div id="quiz-options"></div>
+            </div>
+
+            <canvas id="gameCanvas" width="520" height="520"></canvas>
+
+            <!-- 방향키 -->
+            <div id="d-pad">
+                <button class="dir-btn" id="btn-up">▲</button>
+                <div class="horizontal-btns">
+                    <button class="dir-btn" id="btn-left">◀</button>
+                    <button class="dir-btn" id="btn-right">▶</button>
+                </div>
+                <button class="dir-btn" id="btn-down">▼</button>
+            </div>
         </div>
     </div>
 
     <script>
         /* ============================
-           JavaScript (게임 로직)
+           JavaScript (게임 및 UI 로직)
            ============================ */
+        // UI 컨트롤
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active-screen'));
+            document.getElementById(screenId).classList.add('active-screen');
+            if(screenId === 'shop-screen') document.getElementById('shop-coin-display').innerText = `보유 코인: ${coins} 💎`;
+        }
+
+        // 글로벌 변수 (재화 및 스테이지)
+        let coins = 0;
+        let currentStageIndex = 0;
+        let ownedColors = ['#00ffcc']; // 기본 소유 색상
+
+        // 퀴즈 데이터베이스 (랜덤으로 출제)
+        const quizDB = [
+            { q: "산성 가스를 중화시키기 위해 필요한 물질은?", a: "수산화 나트륨 (NaOH)", w1: "염화 나트륨 (NaCl)", w2: "황산 (H2SO4)" },
+            { q: "다음 중 발열 반응에 해당하는 것은?", a: "연소 반응", w1: "광합성", w2: "얼음의 융해" },
+            { q: "금속이 산소와 결합하여 녹스는 반응은?", a: "산화 반응", w1: "환원 반응", w2: "중화 반응" }
+        ];
+
+        // 맵 설계 (1: 허공, 0: 길, 2: 퀴즈 장애물, 3: 도착 깃발, 4: 코인 아이템)
+        const stages = [
+            {   // STAGE 1 (튜토리얼급)
+                map: [
+                    [1,1,1,1,1,1,1,1],
+                    [1,1,3,0,0,1,1,1],
+                    [1,1,1,1,2,1,1,1],
+                    [1,1,1,1,0,1,1,1],
+                    [1,0,4,0,0,1,1,1],
+                    [1,0,1,1,1,1,1,1],
+                    [1,0,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1,1]
+                ],
+                start: { c: 1, r: 6 }
+            },
+            {   // STAGE 2 (장애물/아이템 증가)
+                map: [
+                    [1,1,1,1,1,1,1,1],
+                    [1,3,0,1,1,1,0,1],
+                    [1,1,2,1,0,4,0,1],
+                    [1,1,0,1,0,1,2,1],
+                    [1,0,4,0,0,1,0,1],
+                    [1,0,1,1,1,1,0,1],
+                    [1,0,1,1,1,1,0,1],
+                    [1,1,1,1,1,1,1,1]
+                ],
+                start: { c: 1, r: 6 }
+            }
+        ];
+
+        let map = []; // 현재 로드된 맵
+
         const canvas = document.getElementById("gameCanvas");
         const ctx = canvas.getContext("2d");
-
-        // 타일 크기를 무려 65px로 2배 이상 키움! (칸이 큼직큼직해짐)
         const tileSize = 65; 
-        
-        // 8x8 미니맵 구성 (아기자기한 코스)
-        // 1: 허공, 0: 큐브 길, 2: 산성 가스, 3: 도착 깃발
-        const map = [
-            [1, 1, 1, 1, 1, 1, 1, 1],
-            [1, 3, 0, 1, 1, 1, 1, 1], // [1][1] 깃발
-            [1, 1, 0, 0, 1, 1, 1, 1],
-            [1, 1, 1, 2, 0, 0, 1, 1], // [3][3] 산성 가스
-            [1, 1, 1, 1, 1, 0, 1, 1],
-            [1, 0, 0, 0, 0, 0, 1, 1],
-            [1, 0, 1, 1, 1, 1, 1, 1], // [6][1] 시작 위치
-            [1, 1, 1, 1, 1, 1, 1, 1]
-        ];
 
-        // 플레이어 도트 크기도 키움
+        // 아바타 설정
         const pixelSprite = [
-            [0, 0, 1, 1, 1, 1, 0, 0],
-            [0, 0, 2, 2, 2, 2, 0, 0],
-            [0, 2, 2, 2, 2, 2, 2, 0],
-            [0, 0, 3, 3, 3, 3, 0, 0],
-            [0, 3, 3, 3, 3, 3, 3, 0],
-            [0, 2, 3, 3, 3, 3, 2, 0],
-            [0, 0, 4, 4, 4, 4, 0, 0],
-            [0, 0, 5, 0, 0, 5, 0, 0]
+            [0, 0, 1, 1, 1, 1, 0, 0], [0, 0, 2, 2, 2, 2, 0, 0], [0, 2, 2, 2, 2, 2, 2, 0],
+            [0, 0, 3, 3, 3, 3, 0, 0], [0, 3, 3, 3, 3, 3, 3, 0], [0, 2, 3, 3, 3, 3, 2, 0],
+            [0, 0, 4, 4, 4, 4, 0, 0], [0, 0, 5, 0, 0, 5, 0, 0]
         ];
         const pixelColors = { 1: "#ffffff", 2: "#ffcc99", 3: "#00ffcc", 4: "#2c3e50", 5: "#7f8c8d" };
-
-        const player = {
-            x: 1 * tileSize + 16, // [6][1] 좌표 기준
-            y: 6 * tileSize + 10,
-            size: 32, // 캐릭터 크기 2배 펌핑!
-            speed: 3.5,
-            dx: 0, dy: 0
-        };
+        const player = { x: 0, y: 0, size: 32, speed: 3.5, dx: 0, dy: 0 };
 
         let isQuizActive = false;
-        let currentObstacle = { row: -1, col: -1 };
+        let currentObstacle = { r: -1, c: -1 };
+        let gameLoopId;
 
-        const keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false, w: false, a: false, s: false, d: false };
-        window.addEventListener("keydown", (e) => { if (keys.hasOwnProperty(e.key)) keys[e.key] = true; });
-        window.addEventListener("keyup", (e) => { if (keys.hasOwnProperty(e.key)) keys[e.key] = false; });
+        // 입력 처리
+        const keys = { ArrowUp:false, ArrowDown:false, ArrowLeft:false, ArrowRight:false, w:false, a:false, s:false, d:false };
+        window.addEventListener("keydown", e => { if (keys.hasOwnProperty(e.key)) keys[e.key] = true; });
+        window.addEventListener("keyup", e => { if (keys.hasOwnProperty(e.key)) keys[e.key] = false; });
 
         const setupDpad = (id, key) => {
             const btn = document.getElementById(id);
             btn.addEventListener("mousedown", () => keys[key] = true);
             btn.addEventListener("mouseup", () => keys[key] = false);
-            btn.addEventListener("mouseleave", () => keys[key] = false);
-            btn.addEventListener("touchstart", (e) => { e.preventDefault(); keys[key] = true; });
-            btn.addEventListener("touchend", (e) => { e.preventDefault(); keys[key] = false; });
+            btn.addEventListener("touchstart", e => { e.preventDefault(); keys[key] = true; });
+            btn.addEventListener("touchend", e => { e.preventDefault(); keys[key] = false; });
         };
         setupDpad("btn-up", "ArrowUp"); setupDpad("btn-down", "ArrowDown");
         setupDpad("btn-left", "ArrowLeft"); setupDpad("btn-right", "ArrowRight");
 
+        // 상점 로직
+        function equipColor(color) {
+            pixelColors[3] = color;
+            alert("아바타 색상이 장착되었습니다!");
+        }
+        function buyColor(color, price) {
+            if (ownedColors.includes(color)) {
+                equipColor(color);
+            } else if (coins >= price) {
+                coins -= price;
+                ownedColors.push(color);
+                equipColor(color);
+                document.getElementById('shop-coin-display').innerText = `보유 코인: ${coins} 💎`;
+            } else {
+                alert("코인이 부족합니다! 맵에서 아이템을 더 모아오세요.");
+            }
+        }
+
+        // 게임 시작 및 스테이지 로드
+        function startGame() {
+            switchScreen('game-screen');
+            loadStage(currentStageIndex);
+            if (!gameLoopId) gameLoop(); 
+        }
+
+        function loadStage(index) {
+            if (index >= stages.length) {
+                alert("축하합니다! 모든 스테이지를 클리어했습니다!");
+                currentStageIndex = 0;
+                switchScreen('start-screen');
+                return;
+            }
+            // 맵 깊은 복사 (원본 보호)
+            map = JSON.parse(JSON.stringify(stages[index].map));
+            player.x = stages[index].start.c * tileSize + 16;
+            player.y = stages[index].start.r * tileSize + 10;
+            document.getElementById('stage-display').innerText = `STAGE ${index + 1}`;
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('coin-display').innerText = `💎 ${coins}`;
+        }
+
+        // 물리 및 충돌 로직
         function isVoid(x, y) {
-            const col = Math.floor(x / tileSize);
-            const row = Math.floor(y / tileSize);
-            if (row < 0 || row >= map.length || col < 0 || col >= map[0].length) return true;
-            return map[row][col] === 1;
+            const c = Math.floor(x / tileSize), r = Math.floor(y / tileSize);
+            if (r < 0 || r >= map.length || c < 0 || c >= map[0].length) return true;
+            return map[r][c] === 1;
         }
 
-        function checkObstacleOrGoal(x, y) {
-            const col = Math.floor(x / tileSize);
-            const row = Math.floor(y / tileSize);
+        function interact(x, y) {
+            const c = Math.floor(x / tileSize), r = Math.floor(y / tileSize);
             
-            if (map[row][col] === 2 && !isQuizActive) {
-                triggerQuiz(row, col);
+            // 4: 코인 획득
+            if (map[r][c] === 4) {
+                coins += 10;
+                map[r][c] = 0; // 코인 먹으면 길로 변함
+                updateHUD();
             }
-            else if (map[row][col] === 3) {
-                alert("축하합니다! 무사히 연구소 1구역을 클리어했습니다!");
-                player.x = 1 * tileSize + 16;
-                player.y = 6 * tileSize + 10;
+            // 2: 퀴즈 장애물
+            else if (map[r][c] === 2 && !isQuizActive) {
+                triggerQuiz(r, c);
+            }
+            // 3: 도착 깃발 (다음 스테이지)
+            else if (map[r][c] === 3) {
+                alert(`STAGE ${currentStageIndex + 1} 클리어!`);
+                currentStageIndex++;
+                loadStage(currentStageIndex);
             }
         }
 
-        function triggerQuiz(row, col) {
-            isQuizActive = true;
-            currentObstacle = { row: row, col: col };
-            for (let key in keys) keys[key] = false;
+        // 랜덤 퀴즈 출제
+        function triggerQuiz(r, c) {
+            isQuizActive = true; currentObstacle = { r, c };
+            for (let k in keys) keys[k] = false;
 
-            document.getElementById("quiz-options").innerHTML = `
-                <button class="quiz-btn" onclick="submitAnswer(true)">수산화 나트륨 (NaOH)</button>
-                <button class="quiz-btn" onclick="submitAnswer(false)">염화 나트륨 (NaCl)</button>
-                <button class="quiz-btn" onclick="submitAnswer(false)">황산 (H2SO4)</button>
-            `;
-            document.getElementById("quiz-popup").classList.remove("hidden");
+            const quiz = quizDB[Math.floor(Math.random() * quizDB.length)];
+            
+            // 정답/오답 버튼 섞기
+            let btns = [
+                `<button class="quiz-btn" onclick="submitAnswer(true)">${quiz.a}</button>`,
+                `<button class="quiz-btn" onclick="submitAnswer(false)">${quiz.w1}</button>`,
+                `<button class="quiz-btn" onclick="submitAnswer(false)">${quiz.w2}</button>`
+            ];
+            btns.sort(() => Math.random() - 0.5);
+
+            document.getElementById("quiz-desc").innerText = quiz.q;
+            document.getElementById("quiz-options").innerHTML = btns.join("");
+            document.getElementById("quiz-popup").style.display = "block";
         }
 
         window.submitAnswer = function(isCorrect) {
-            document.getElementById("quiz-popup").classList.add("hidden");
+            document.getElementById("quiz-popup").style.display = "none";
             if (isCorrect) {
-                alert("정답입니다! 중화 반응으로 장애물을 극복했습니다.");
-                map[currentObstacle.row][currentObstacle.col] = 0; 
+                alert("정답! 장벽이 해제되었습니다.");
+                map[currentObstacle.r][currentObstacle.c] = 0; 
             } else {
-                alert("오답입니다! 가스 피해로 시작 지점으로 돌아갑니다.");
-                player.x = 1 * tileSize + 16;
-                player.y = 6 * tileSize + 10;
+                alert("오답! 함정이 발동해 시작점으로 튕겨납니다.");
+                player.x = stages[currentStageIndex].start.c * tileSize + 16;
+                player.y = stages[currentStageIndex].start.r * tileSize + 10;
             }
             isQuizActive = false;
         };
 
         function movePlayer() {
             if (isQuizActive) return;
-
             player.dx = 0; player.dy = 0;
             if (keys.ArrowUp || keys.w) player.dy = -player.speed;
             if (keys.ArrowDown || keys.s) player.dy = player.speed;
             if (keys.ArrowLeft || keys.a) player.dx = -player.speed;
             if (keys.ArrowRight || keys.d) player.dx = player.speed;
 
-            if (player.dx !== 0 && player.dy !== 0) {
-                player.dx *= 0.707; player.dy *= 0.707;
-            }
+            if (player.dx !== 0 && player.dy !== 0) { player.dx *= 0.707; player.dy *= 0.707; }
 
-            let nextX = player.x + player.dx;
-            if (!isVoid(nextX, player.y) && !isVoid(nextX + player.size, player.y) &&
-                !isVoid(nextX, player.y + player.size) && !isVoid(nextX + player.size, player.y + player.size)) {
-                player.x = nextX;
-            }
+            let nx = player.x + player.dx, ny = player.y + player.dy;
+            if (!isVoid(nx, player.y) && !isVoid(nx + player.size, player.y) &&
+                !isVoid(nx, player.y + player.size) && !isVoid(nx + player.size, player.y + player.size)) player.x = nx;
+            
+            if (!isVoid(player.x, ny) && !isVoid(player.x + player.size, ny) &&
+                !isVoid(player.x, ny + player.size) && !isVoid(player.x + player.size, ny + player.size)) player.y = ny;
 
-            let nextY = player.y + player.dy;
-            if (!isVoid(player.x, nextY) && !isVoid(player.x + player.size, nextY) &&
-                !isVoid(player.x, nextY + player.size) && !isVoid(player.x + player.size, nextY + player.size)) {
-                player.y = nextY;
-            }
-
-            checkObstacleOrGoal(player.x + player.size / 2, player.y + player.size / 2);
+            interact(player.x + player.size / 2, player.y + player.size / 2);
         }
 
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 1. 입체(3D) 큐브 타일 렌더링
-            for (let row = 0; row < map.length; row++) {
-                for (let col = 0; col < map[row].length; col++) {
-                    const tileX = col * tileSize;
-                    const tileY = row * tileSize;
+            // 맵 렌더링
+            for (let r = 0; r < map.length; r++) {
+                for (let c = 0; c < map[r].length; c++) {
+                    const tx = c * tileSize, ty = r * tileSize;
 
-                    if (map[row][col] !== 1) { 
-                        // 측면(두께감) 그리기 (어두운 색)
-                        ctx.fillStyle = "#0a2640";
-                        ctx.fillRect(tileX + 6, tileY + 16, tileSize - 12, tileSize - 6);
-                        
-                        // 상단(밟는 면) 그리기 (밝은 색)
-                        ctx.fillStyle = "#152642";
-                        ctx.fillRect(tileX + 6, tileY + 6, tileSize - 12, tileSize - 12);
-                        
-                        // 타일 테두리 (네온 선)
-                        ctx.strokeStyle = "#00f3ff";
-                        ctx.lineWidth = 2;
-                        ctx.strokeRect(tileX + 6, tileY + 6, tileSize - 12, tileSize - 12);
-
-                        // 장식용 도트 무늬 (크래커 구멍처럼 네온 점 찍기)
-                        ctx.fillStyle = "rgba(0, 243, 255, 0.2)";
-                        ctx.fillRect(tileX + 14, tileY + 14, 6, 6);
-                        ctx.fillRect(tileX + tileSize - 20, tileY + tileSize - 20, 6, 6);
+                    if (map[r][c] !== 1) { 
+                        // 3D 큐브
+                        ctx.fillStyle = "#0a2640"; ctx.fillRect(tx+6, ty+16, tileSize-12, tileSize-6);
+                        ctx.fillStyle = "#152642"; ctx.fillRect(tx+6, ty+6, tileSize-12, tileSize-12);
+                        ctx.strokeStyle = "#00f3ff"; ctx.lineWidth = 2; ctx.strokeRect(tx+6, ty+6, tileSize-12, tileSize-12);
                     }
 
-                    if (map[row][col] === 2) {
-                        ctx.fillStyle = "rgba(255, 0, 255, 0.4)";
-                        ctx.fillRect(tileX + 6, tileY + 6, tileSize - 12, tileSize - 12);
-                        ctx.fillStyle = "#ff00ff";
-                        ctx.font = "28px Arial"; // 이모지 크기도 키움
-                        ctx.textAlign = "center";
-                        ctx.fillText("☣️", tileX + tileSize / 2, tileY + tileSize / 1.4);
-                    } else if (map[row][col] === 3) {
-                        ctx.fillStyle = "rgba(255, 50, 50, 0.2)";
-                        ctx.fillRect(tileX + 6, tileY + 6, tileSize - 12, tileSize - 12);
-                        ctx.fillStyle = "#ff3333";
-                        ctx.font = "30px Arial";
-                        ctx.textAlign = "center";
-                        ctx.fillText("🚩", tileX + tileSize / 2, tileY + tileSize / 1.3);
+                    if (map[r][c] === 2) {
+                        // 독가스
+                        ctx.fillStyle = "rgba(255, 0, 255, 0.4)"; ctx.fillRect(tx+6, ty+6, tileSize-12, tileSize-12);
+                        ctx.fillStyle = "#ff00ff"; ctx.font = "28px Arial"; ctx.textAlign = "center";
+                        ctx.fillText("☣️", tx + tileSize/2, ty + tileSize/1.4);
+                    } else if (map[r][c] === 3) {
+                        // 깃발
+                        ctx.fillStyle = "rgba(255, 50, 50, 0.2)"; ctx.fillRect(tx+6, ty+6, tileSize-12, tileSize-12);
+                        ctx.fillStyle = "#ff3333"; ctx.font = "30px Arial"; ctx.textAlign = "center";
+                        ctx.fillText("🚩", tx + tileSize/2, ty + tileSize/1.3);
+                    } else if (map[r][c] === 4) {
+                        // 원소 코인 아이템
+                        ctx.fillStyle = "#ffd700"; ctx.font = "24px Arial"; ctx.textAlign = "center";
+                        // 반짝이는 글로우 효과
+                        ctx.shadowBlur = 10; ctx.shadowColor = "#ffd700";
+                        ctx.fillText("💎", tx + tileSize/2, ty + tileSize/1.5);
+                        ctx.shadowBlur = 0;
                     }
                 }
             }
 
-            // 2. 캐릭터 렌더링
-            const pSize = player.size / 8; // 32px / 8 = 4px (도트 엄청 커짐)
+            // 캐릭터 렌더링
+            const pSize = player.size / 8;
             for (let r = 0; r < pixelSprite.length; r++) {
                 for (let c = 0; c < pixelSprite[r].length; c++) {
-                    const colorCode = pixelSprite[r][c];
-                    if (colorCode !== 0) {
-                        ctx.fillStyle = pixelColors[colorCode];
+                    const code = pixelSprite[r][c];
+                    if (code !== 0) {
+                        ctx.fillStyle = pixelColors[code];
                         ctx.fillRect(player.x + (c * pSize), player.y + (r * pSize), pSize, pSize);
                     }
                 }
@@ -338,10 +434,8 @@
         function gameLoop() {
             movePlayer();
             draw();
-            requestAnimationFrame(gameLoop);
+            gameLoopId = requestAnimationFrame(gameLoop);
         }
-
-        gameLoop();
     </script>
 </body>
 </html>
