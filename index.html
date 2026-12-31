@@ -92,7 +92,7 @@
 <body>
 
     <div id="game-container">
-        <!-- 퀴즈 팝업 UI (나중에 자바스크립트로 제어) -->
+        <!-- 퀴즈 팝업 UI -->
         <div id="quiz-popup" class="hidden">
             <h2 id="quiz-question" style="color: #ff00ff; text-shadow: 0 0 5px #ff00ff;">[경고] 산성 가스 감지!</h2>
             <p>이 가스를 중화시키기 위해 필요한 물질은?</p>
@@ -122,16 +122,18 @@
         const canvas = document.getElementById("gameCanvas");
         const ctx = canvas.getContext("2d");
 
-        // 주인공 아바타 설정
+        // 주인공 아바타 설정 (디테일 추가)
         const player = {
             x: 165,
             y: 180,
-            width: 20,
-            height: 20,
-            speed: 3.5, // 이동 속도
+            width: 24, // 캐릭터를 조금 더 크게
+            height: 24,
+            speed: 3.5,
             dx: 0,
             dy: 0,
-            color: "#00ffcc" // 사이버펑크 민트색
+            color: "#00ffcc",       // 몸통 메인 색상 (민트)
+            visorColor: "#ffffff",  // 사이버 고글 색상 (흰색)
+            coreColor: "#ff00ff"    // 가슴 에너지 코어 색상 (마젠타)
         };
 
         // 키보드 눌림 상태를 추적하는 객체
@@ -180,7 +182,7 @@
             if (keys.ArrowLeft || keys.a) player.dx = -player.speed;
             if (keys.ArrowRight || keys.d) player.dx = player.speed;
 
-            // 대각선 이동 시 속도 보정 (선택 사항이지만 넣으면 더 자연스러움)
+            // 대각선 이동 시 속도 보정
             if (player.dx !== 0 && player.dy !== 0) {
                 player.dx *= 0.707;
                 player.dy *= 0.707;
@@ -201,11 +203,28 @@
             // 화면 지우기 (잔상 제거)
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 아바타 그리기 (빛나는 네온 효과)
-            ctx.shadowBlur = 15;
+            // 1. 캐릭터 몸통 (모서리가 둥근 사각형)
+            ctx.shadowBlur = 10;
             ctx.shadowColor = player.color;
             ctx.fillStyle = player.color;
-            ctx.fillRect(player.x, player.y, player.width, player.height);
+            ctx.beginPath();
+            ctx.roundRect(player.x, player.y, player.width, player.height, 6); 
+            ctx.fill();
+
+            // 2. 미래지향적 바이저(고글) 그리기
+            ctx.shadowBlur = 5;
+            ctx.shadowColor = player.visorColor;
+            ctx.fillStyle = player.visorColor;
+            ctx.fillRect(player.x + 4, player.y + 5, player.width - 8, 6);
+
+            // 3. 가슴의 에너지 코어 그리기
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = player.coreColor;
+            ctx.fillStyle = player.coreColor;
+            ctx.beginPath();
+            ctx.arc(player.x + player.width / 2, player.y + 17, 3, 0, Math.PI * 2);
+            ctx.fill();
+
             ctx.shadowBlur = 0; // 다른 거 그릴 때 영향 안 주도록 초기화
         }
 
