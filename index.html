@@ -6,15 +6,16 @@
     <title>ChemiDash: Escape the Lab</title>
     <style>
         /* ============================
-           CSS (디자인 및 네온 스타일)
+           CSS (화려한 네온 & 3D 스타일 배경)
            ============================ */
         body {
             margin: 0;
             padding: 0;
-            background-color: #050811; /* 더 깊고 어두운 우주/심연 배경 */
-            background-image: radial-gradient(circle, #1a2a40 10%, transparent 20%), 
-                              radial-gradient(circle, #1a2a40 10%, transparent 20%);
-            background-size: 20px 20px; /* 배경에 희미한 도트 패턴 추가 */
+            /* 배경을 화려한 네온 그라데이션으로 변경 */
+            background: 
+                radial-gradient(circle at 15% 15%, rgba(0, 243, 255, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(255, 0, 255, 0.15) 0%, transparent 40%),
+                linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
             color: #fff;
             display: flex;
             justify-content: center;
@@ -30,55 +31,63 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
         }
 
-        /* 캔버스 테두리를 없애고 배경에 자연스럽게 녹아들게 함 */
+        /* 캔버스가 화면에 꽉 차게 반응형 처리 */
         #gameCanvas {
+            width: 100%;
+            max-width: 520px; /* 원래 해상도(520px)까지만 커짐 */
+            height: auto;
             background-color: transparent; 
-            border-radius: 8px;
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+            border-radius: 12px;
+            box-shadow: 0 0 40px rgba(0, 243, 255, 0.15); /* 화려한 캔버스 글로우 */
         }
 
+        /* 모바일 방향키 (조작버튼도 화려하게) */
         #d-pad {
-            margin-top: 20px;
+            margin-top: 25px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 5px;
+            gap: 8px;
         }
 
-        .horizontal-btns { display: flex; gap: 60px; }
+        .horizontal-btns { display: flex; gap: 70px; }
 
         .dir-btn {
-            width: 60px;
-            height: 60px;
-            background-color: rgba(0, 243, 255, 0.1);
-            border: 1px solid #00f3ff;
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(145deg, rgba(0,243,255,0.1), rgba(0,150,255,0.2));
+            border: 2px solid #00f3ff;
             color: #00f3ff;
-            font-size: 24px;
-            border-radius: 12px;
+            font-size: 26px;
+            border-radius: 16px;
             cursor: pointer;
-            box-shadow: 0 0 8px #00f3ff;
-            transition: background-color 0.1s;
+            box-shadow: 0 4px 15px rgba(0, 243, 255, 0.3);
+            transition: all 0.1s;
         }
 
         .dir-btn:active {
-            background-color: rgba(0, 243, 255, 0.5);
-            box-shadow: 0 0 15px #00f3ff;
+            background: rgba(0, 243, 255, 0.6);
+            transform: translateY(2px);
+            box-shadow: 0 0 20px #00f3ff;
         }
 
         /* 퀴즈 팝업창 */
         #quiz-popup {
             position: absolute;
-            top: 40px;
-            width: 80%;
+            top: 10%;
+            width: 85%;
             max-width: 320px;
-            background: rgba(11, 15, 25, 0.95);
-            border: 2px solid #ff00ff;
-            box-shadow: 0 0 20px #ff00ff;
-            padding: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 3px solid #ff00ff;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.5);
+            padding: 25px;
             text-align: center;
-            border-radius: 10px;
+            border-radius: 15px;
             z-index: 10;
         }
         
@@ -87,20 +96,22 @@
         .quiz-btn {
             display: block;
             width: 100%;
-            padding: 12px;
-            margin: 10px 0;
+            padding: 15px;
+            margin: 12px 0;
             background: rgba(0, 243, 255, 0.1);
             color: #00f3ff;
             border: 1px solid #00f3ff;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
             transition: all 0.2s;
         }
 
         .quiz-btn:hover, .quiz-btn:active {
-            background: rgba(0, 243, 255, 0.4);
-            box-shadow: 0 0 10px #00f3ff;
+            background: #00f3ff;
+            color: #000;
+            box-shadow: 0 0 15px #00f3ff;
         }
     </style>
 </head>
@@ -109,13 +120,13 @@
     <div id="game-container">
         <!-- 퀴즈 팝업 UI -->
         <div id="quiz-popup" class="hidden">
-            <h2 id="quiz-question" style="color: #ff00ff; text-shadow: 0 0 5px #ff00ff;">[경고] 산성 가스 감지!</h2>
-            <p id="quiz-desc">이 가스를 중화시켜 통과하기 위해 필요한 물질은?</p>
+            <h2 id="quiz-question" style="color: #ff00ff; text-shadow: 0 0 10px #ff00ff; margin-top:0;">[경고] 산성 가스 감지!</h2>
+            <p id="quiz-desc" style="font-size: 15px; line-height: 1.4;">이 가스를 중화시켜 무사히 통과하기 위해 필요한 물질은?</p>
             <div id="quiz-options"></div>
         </div>
 
-        <!-- 맵이 커진 만큼 캔버스 해상도 증가 (450x450) -->
-        <canvas id="gameCanvas" width="450" height="450"></canvas>
+        <!-- 맵과 타일을 큼직하게 렌더링하기 위해 520x520 사용 -->
+        <canvas id="gameCanvas" width="520" height="520"></canvas>
 
         <div id="d-pad">
             <button class="dir-btn" id="btn-up">▲</button>
@@ -134,28 +145,23 @@
         const canvas = document.getElementById("gameCanvas");
         const ctx = canvas.getContext("2d");
 
-        const tileSize = 30; // 맵 타일 하나 크기 축소 (총 15x15 그리드 = 450px)
+        // 타일 크기를 무려 65px로 2배 이상 키움! (칸이 큼직큼직해짐)
+        const tileSize = 65; 
         
-        // 1: 걸을 수 없는 허공(배경), 0: 안전한 타일(길), 2: 산성 가스, 3: 도착 지점(포탈)
+        // 8x8 미니맵 구성 (아기자기한 코스)
+        // 1: 허공, 0: 큐브 길, 2: 산성 가스, 3: 도착 깃발
         const map = [
-            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1], // [1][12] 도착 지점 (3)
-            [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1],
-            [1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-            [1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-            [1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-            [1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-            [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-            [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-            [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1], // [9][4] 독가스 함정 (2)
-            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1],
-            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1],
-            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1],
-            [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1], // 시작 경로
-            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+            [1, 1, 1, 1, 1, 1, 1, 1],
+            [1, 3, 0, 1, 1, 1, 1, 1], // [1][1] 깃발
+            [1, 1, 0, 0, 1, 1, 1, 1],
+            [1, 1, 1, 2, 0, 0, 1, 1], // [3][3] 산성 가스
+            [1, 1, 1, 1, 1, 0, 1, 1],
+            [1, 0, 0, 0, 0, 0, 1, 1],
+            [1, 0, 1, 1, 1, 1, 1, 1], // [6][1] 시작 위치
+            [1, 1, 1, 1, 1, 1, 1, 1]
         ];
 
-        // 플레이어 캐릭터 데이터 (도트 그래픽)
+        // 플레이어 도트 크기도 키움
         const pixelSprite = [
             [0, 0, 1, 1, 1, 1, 0, 0],
             [0, 0, 2, 2, 2, 2, 0, 0],
@@ -169,9 +175,10 @@
         const pixelColors = { 1: "#ffffff", 2: "#ffcc99", 3: "#00ffcc", 4: "#2c3e50", 5: "#7f8c8d" };
 
         const player = {
-            x: 37, y: 397, // [13][1] 타일 정중앙 부근에서 시작
-            size: 16,      // 맵 타일이 작아진 만큼 캐릭터 크기도 조정 (여유롭게 길을 걷기 위함)
-            speed: 2.5,
+            x: 1 * tileSize + 16, // [6][1] 좌표 기준
+            y: 6 * tileSize + 10,
+            size: 32, // 캐릭터 크기 2배 펌핑!
+            speed: 3.5,
             dx: 0, dy: 0
         };
 
@@ -193,7 +200,6 @@
         setupDpad("btn-up", "ArrowUp"); setupDpad("btn-down", "ArrowDown");
         setupDpad("btn-left", "ArrowLeft"); setupDpad("btn-right", "ArrowRight");
 
-        // 벽(허공) 충돌 체크 - 1(허공)을 밟으면 이동 불가
         function isVoid(x, y) {
             const col = Math.floor(x / tileSize);
             const row = Math.floor(y / tileSize);
@@ -205,16 +211,13 @@
             const col = Math.floor(x / tileSize);
             const row = Math.floor(y / tileSize);
             
-            // 산성 가스(2) 터치 시 퀴즈 팝업
             if (map[row][col] === 2 && !isQuizActive) {
                 triggerQuiz(row, col);
             }
-            // 도착 지점(3) 터치 시 클리어 이벤트
             else if (map[row][col] === 3) {
-                alert("축하합니다! 무사히 연구소 구역을 통과했습니다.");
-                // 게임 리셋 (시작 지점으로)
-                player.x = 37;
-                player.y = 397;
+                alert("축하합니다! 무사히 연구소 1구역을 클리어했습니다!");
+                player.x = 1 * tileSize + 16;
+                player.y = 6 * tileSize + 10;
             }
         }
 
@@ -223,27 +226,23 @@
             currentObstacle = { row: row, col: col };
             for (let key in keys) keys[key] = false;
 
-            const quizPopup = document.getElementById("quiz-popup");
-            const quizOptions = document.getElementById("quiz-options");
-            quizOptions.innerHTML = `
+            document.getElementById("quiz-options").innerHTML = `
                 <button class="quiz-btn" onclick="submitAnswer(true)">수산화 나트륨 (NaOH)</button>
                 <button class="quiz-btn" onclick="submitAnswer(false)">염화 나트륨 (NaCl)</button>
                 <button class="quiz-btn" onclick="submitAnswer(false)">황산 (H2SO4)</button>
             `;
-            quizPopup.classList.remove("hidden");
+            document.getElementById("quiz-popup").classList.remove("hidden");
         }
 
         window.submitAnswer = function(isCorrect) {
-            const quizPopup = document.getElementById("quiz-popup");
-            quizPopup.classList.add("hidden");
-
+            document.getElementById("quiz-popup").classList.add("hidden");
             if (isCorrect) {
-                alert("정답입니다! 중화 반응으로 길이 열렸습니다.");
-                map[currentObstacle.row][currentObstacle.col] = 0; // 가스가 사라지고 일반 길로 변함
+                alert("정답입니다! 중화 반응으로 장애물을 극복했습니다.");
+                map[currentObstacle.row][currentObstacle.col] = 0; 
             } else {
-                alert("오답입니다! 독가스 피해를 입어 시작 지점으로 후퇴합니다.");
-                player.x = 37;
-                player.y = 397;
+                alert("오답입니다! 가스 피해로 시작 지점으로 돌아갑니다.");
+                player.x = 1 * tileSize + 16;
+                player.y = 6 * tileSize + 10;
             }
             isQuizActive = false;
         };
@@ -273,44 +272,50 @@
                 player.y = nextY;
             }
 
-            const centerX = player.x + player.size / 2;
-            const centerY = player.y + player.size / 2;
-            checkObstacleOrGoal(centerX, centerY);
+            checkObstacleOrGoal(player.x + player.size / 2, player.y + player.size / 2);
         }
 
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 1. 맵 렌더링 (허공 위에 떠 있는 네온 타일 형태)
+            // 1. 입체(3D) 큐브 타일 렌더링
             for (let row = 0; row < map.length; row++) {
                 for (let col = 0; col < map[row].length; col++) {
                     const tileX = col * tileSize;
                     const tileY = row * tileSize;
 
                     if (map[row][col] !== 1) { 
-                        // 1(허공)이 아닌 길(0, 2, 3)은 공통적으로 바닥 타일을 그려줌
-                        ctx.fillStyle = "#1c2841";
+                        // 측면(두께감) 그리기 (어두운 색)
+                        ctx.fillStyle = "#0a2640";
+                        ctx.fillRect(tileX + 6, tileY + 16, tileSize - 12, tileSize - 6);
+                        
+                        // 상단(밟는 면) 그리기 (밝은 색)
+                        ctx.fillStyle = "#152642";
+                        ctx.fillRect(tileX + 6, tileY + 6, tileSize - 12, tileSize - 12);
+                        
+                        // 타일 테두리 (네온 선)
                         ctx.strokeStyle = "#00f3ff";
-                        ctx.lineWidth = 1;
-                        // 타일에 그림자 느낌을 줘서 살짝 튀어나와 보이게 만듦
-                        ctx.fillRect(tileX + 2, tileY + 2, tileSize - 4, tileSize - 4);
-                        ctx.strokeRect(tileX + 2, tileY + 2, tileSize - 4, tileSize - 4);
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(tileX + 6, tileY + 6, tileSize - 12, tileSize - 12);
+
+                        // 장식용 도트 무늬 (크래커 구멍처럼 네온 점 찍기)
+                        ctx.fillStyle = "rgba(0, 243, 255, 0.2)";
+                        ctx.fillRect(tileX + 14, tileY + 14, 6, 6);
+                        ctx.fillRect(tileX + tileSize - 20, tileY + tileSize - 20, 6, 6);
                     }
 
                     if (map[row][col] === 2) {
-                        // 독가스 오버레이
-                        ctx.fillStyle = "rgba(255, 0, 255, 0.6)";
-                        ctx.fillRect(tileX + 2, tileY + 2, tileSize - 4, tileSize - 4);
+                        ctx.fillStyle = "rgba(255, 0, 255, 0.4)";
+                        ctx.fillRect(tileX + 6, tileY + 6, tileSize - 12, tileSize - 12);
                         ctx.fillStyle = "#ff00ff";
-                        ctx.font = "16px Arial";
+                        ctx.font = "28px Arial"; // 이모지 크기도 키움
                         ctx.textAlign = "center";
                         ctx.fillText("☣️", tileX + tileSize / 2, tileY + tileSize / 1.4);
                     } else if (map[row][col] === 3) {
-                        // 도착 지점 오버레이 (사진의 화살표처럼 빨간 깃발 표시)
-                        ctx.fillStyle = "rgba(255, 50, 50, 0.3)";
-                        ctx.fillRect(tileX + 2, tileY + 2, tileSize - 4, tileSize - 4);
+                        ctx.fillStyle = "rgba(255, 50, 50, 0.2)";
+                        ctx.fillRect(tileX + 6, tileY + 6, tileSize - 12, tileSize - 12);
                         ctx.fillStyle = "#ff3333";
-                        ctx.font = "18px Arial";
+                        ctx.font = "30px Arial";
                         ctx.textAlign = "center";
                         ctx.fillText("🚩", tileX + tileSize / 2, tileY + tileSize / 1.3);
                     }
@@ -318,7 +323,7 @@
             }
 
             // 2. 캐릭터 렌더링
-            const pSize = player.size / 8; // 16px / 8 = 2px (도트 하나 크기)
+            const pSize = player.size / 8; // 32px / 8 = 4px (도트 엄청 커짐)
             for (let r = 0; r < pixelSprite.length; r++) {
                 for (let c = 0; c < pixelSprite[r].length; c++) {
                     const colorCode = pixelSprite[r][c];
