@@ -12,19 +12,17 @@
 
         body {
             margin: 0; padding: 0;
-            background-color: #020617; /* 매우 깊은 심연의 블랙 */
-            /* 사이버펑크 그리드 배경 */
+            background-color: #020617;
             background-image: 
                 linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
             background-size: 30px 30px;
             color: #e2e8f0;
-            font-family: 'Share Tech Mono', 'Malgun Gothic', monospace; /* 기계적인 폰트 */
+            font-family: 'Share Tech Mono', 'Malgun Gothic', monospace;
             touch-action: none; overflow: hidden;
             display: flex; justify-content: center; align-items: center; height: 100vh;
         }
 
-        /* CRT 모니터 스캔라인 효과 (화면 전체 덮기) */
         body::after {
             content: " "; display: block; position: absolute;
             top: 0; left: 0; bottom: 0; right: 0;
@@ -38,7 +36,6 @@
         }
         .active-screen { display: flex; }
 
-        /* 타이틀 디자인 */
         h1 { 
             font-size: 48px; color: #00f3ff; margin-bottom: 0; 
             text-transform: uppercase; letter-spacing: 2px;
@@ -47,12 +44,9 @@
         h2 { color: #f8fafc; font-size: 20px; letter-spacing: 5px; margin-bottom: 30px; }
         p { font-size: 15px; line-height: 1.6; max-width: 80%; background: rgba(0,0,0,0.5); padding: 15px; border-left: 3px solid #00f3ff; text-align: left; }
         
-        /* 깎인 모서리(Clip-path) 사이버 버튼 */
         .btn {
             background: rgba(0, 243, 255, 0.1);
-            border: none;
-            color: #00f3ff;
-            padding: 15px 40px;
+            border: none; color: #00f3ff; padding: 15px 40px;
             font-size: 18px; font-weight: bold; font-family: inherit;
             margin: 10px; cursor: pointer;
             clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
@@ -68,7 +62,6 @@
             clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
         }
 
-        /* 게임 UI */
         #game-ui { position: relative; width: 100%; max-width: 520px; padding: 10px; box-sizing: border-box; }
         
         #hud {
@@ -82,25 +75,34 @@
             width: 100%; height: auto;
             background: #020617;
             border: 2px solid #1e293b;
-            image-rendering: pixelated; /* 도트 그래픽 선명하게 */
+            image-rendering: pixelated; 
         }
 
-        /* 모바일 D-Pad */
-        #d-pad { margin-top: 15px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-        .horizontal-btns { display: flex; gap: 60px; }
+        /* [핵심 개선] 모바일에서 오작동을 없앤 십자형 D-Pad 레이아웃 */
+        #d-pad { 
+            margin-top: 15px; 
+            display: grid; 
+            grid-template-columns: repeat(3, 65px); 
+            grid-gap: 5px; 
+            justify-content: center;
+        }
+        #btn-up { grid-column: 2; grid-row: 1; }
+        #btn-left { grid-column: 1; grid-row: 2; }
+        #btn-right { grid-column: 3; grid-row: 2; }
+        #btn-down { grid-column: 2; grid-row: 3; }
+
         .dir-btn {
-            width: 60px; height: 60px;
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid #334155; color: #94a3b8; font-size: 24px;
+            width: 65px; height: 65px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155; color: #94a3b8; font-size: 28px;
             cursor: pointer;
-            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            border-radius: 8px; /* 둥근 십자 패드 느낌 */
         }
-        .dir-btn:active { background: #00f3ff; color: #000; }
+        .dir-btn:active { background: #00f3ff; color: #000; box-shadow: 0 0 15px #00f3ff; }
 
-        /* 퀴즈 팝업 (홀로그램 UI 느낌) */
         #quiz-popup {
             position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
-            width: 90%; max-width: 320px;
+            width: 90%; max-width: 340px;
             background: rgba(2, 6, 23, 0.95);
             border: 1px solid #ff00ff; border-top: 4px solid #ff00ff;
             padding: 20px; text-align: center; z-index: 20; display: none;
@@ -109,14 +111,14 @@
         .quiz-btn {
             display: block; width: 100%; padding: 12px; margin: 8px 0;
             background: transparent; color: #f8fafc;
-            border: 1px solid #334155; font-family: inherit; font-size: 15px; cursor: pointer; text-align: left;
+            border: 1px solid #334155; font-family: inherit; font-size: 14px; cursor: pointer; text-align: left;
+            word-break: keep-all; line-height: 1.4;
         }
         .quiz-btn:hover, .quiz-btn:active { background: rgba(255, 0, 255, 0.2); border-color: #ff00ff; }
     </style>
 </head>
 <body>
 
-    <!-- 1. 시작 화면 -->
     <div id="start-screen" class="screen active-screen">
         <h1>CHEMI-DASH</h1>
         <h2>[ ESCAPE THE LAB ]</h2>
@@ -126,19 +128,17 @@
         </div>
     </div>
 
-    <!-- 2. 게임 설명 -->
     <div id="tutorial-screen" class="screen">
         <h2 style="color:#00f3ff;">[ MANUAL ]</h2>
         <p>
             > <b>MISSION:</b> 연구소 15구역을 돌파하라.<br>
-            > <b>MOVE:</b> 키보드 방향키 / 화면 패드<br>
-            > <b>HAZARD (보라색 타일):</b> 독가스 감지. 화학 반응식 퀴즈를 풀어 길을 열어라.<br>
+            > <b>MOVE:</b> 키보드 방향키 / 화면 십자 패드<br>
+            > <b>HAZARD (보라색 가스):</b> 독가스 감지. 화학 반응 퀴즈를 풀어 길을 열어라.<br>
             > <b>CORES (노란색 큐브):</b> 원소 코인을 모아 아바타를 업그레이드하라.
         </p>
         <button class="btn" onclick="startGame()">ENTER LAB</button>
     </div>
 
-    <!-- 3. 아바타 상점 -->
     <div id="shop-screen" class="screen">
         <h2 style="color:#00f3ff;">[ BLACK MARKET ]</h2>
         <h3 id="shop-coin-display" style="color:#ffd700;">CORES: 0</h3>
@@ -159,19 +159,16 @@
         <button class="btn" style="margin-top: 20px;" onclick="switchScreen('start-screen')">BACK</button>
     </div>
 
-    <!-- 4. 게임 화면 -->
     <div id="game-screen" class="screen">
         <div id="game-ui">
-            <!-- 상태창 -->
             <div id="hud">
                 <span id="stage-display">SEC-01</span>
                 <span id="coin-display" style="color:#ffd700;">CORES: 0</span>
             </div>
 
-            <!-- 퀴즈 팝업 -->
             <div id="quiz-popup">
                 <h3 style="color: #ff00ff; margin-top:0;">⚠️ HAZARD DETECTED</h3>
-                <p id="quiz-desc" style="background:none; border:none; padding:0; text-align:center;">장애물 돌파를 위한 화학 물질은?</p>
+                <p id="quiz-desc" style="background:none; border:none; padding:0; text-align:center; font-size:16px;">장애물 돌파를 위한 화학 물질은?</p>
                 <div id="quiz-options"></div>
             </div>
 
@@ -179,19 +176,14 @@
 
             <div id="d-pad">
                 <button class="dir-btn" id="btn-up">▲</button>
-                <div class="horizontal-btns">
-                    <button class="dir-btn" id="btn-left">◀</button>
-                    <button class="dir-btn" id="btn-right">▶</button>
-                </div>
+                <button class="dir-btn" id="btn-left">◀</button>
+                <button class="dir-btn" id="btn-right">▶</button>
                 <button class="dir-btn" id="btn-down">▼</button>
             </div>
         </div>
     </div>
 
     <script>
-        /* ============================
-           JavaScript 로직
-           ============================ */
         function switchScreen(id) {
             document.querySelectorAll('.screen').forEach(el => el.classList.remove('active-screen'));
             document.getElementById(id).classList.add('active-screen');
@@ -202,19 +194,34 @@
         let currentStageIndex = 0;
         let ownedColors = ['#00ffcc']; 
 
-        // 화학 퀴즈 은행 (문제 수 증가)
+        // [핵심 개선] 통합과학 ~ 화학 1, 2 전체를 다루는 대규모 퀴즈 DB (20문제)
         const quizDB = [
-            { q: "산성 가스(HCl)를 중화시키기 위해 필요한 염기성 물질은?", a: "수산화 나트륨 (NaOH)", w1: "염화 나트륨 (NaCl)", w2: "황산 (H2SO4)" },
+            { q: "산성 가스(HCl)를 중화시키기 위해 필요한 염기성 물질은?", a: "수산화 나트륨(NaOH)", w1: "염화 나트륨(NaCl)", w2: "황산(H2SO4)" },
+            { q: "전자 껍질 모형에서 두 번째 껍질(L껍질)에 들어갈 수 있는 최대 전자 수는?", a: "8개", w1: "2개", w2: "18개" },
+            { q: "원소들의 전기음성도가 가장 큰 원소는?", a: "플루오린(F)", w1: "산소(O)", w2: "염소(Cl)" },
+            { q: "수용액 상태에서 전기가 통하는 이온 결합 물질은?", a: "염화 나트륨(NaCl)", w1: "포도당", w2: "에탄올" },
+            { q: "일정한 온도에서 기체의 부피는 압력에 반비례한다는 법칙은?", a: "보일의 법칙", w1: "샤를의 법칙", w2: "아보가드로의 법칙" },
+            { q: "금속 마그네슘(Mg)이 연소할 때 일어나는 반응의 종류는?", a: "산화 반응", w1: "환원 반응", w2: "분해 반응" },
+            { q: "화학 반응에서 반응열을 나타내는 기호로 엔탈피 변화량을 뜻하는 것은?", a: "ΔH", w1: "ΔS", w2: "ΔG" },
+            { q: "정반응과 역반응의 속도가 같아져 겉보기에 반응이 멈춘 것처럼 보이는 상태는?", a: "동적 평형", w1: "정적 평형", w2: "과포화 상태" },
+            { q: "르샤틀리에의 원리에 따르면, 발열 반응에서 온도를 높이면 평형은 어느 쪽으로 이동하는가?", a: "역반응 방향", w1: "정반응 방향", w2: "이동하지 않음" },
+            { q: "산과 염기가 만나 물과 염을 생성하는 반응은?", a: "중화 반응", w1: "산화 반응", w2: "연소 반응" },
+            { q: "전기 분해를 통해 순수한 구리를 얻기 위해 (-)극에 연결해야 하는 것은?", a: "순수한 구리", w1: "불순한 구리", w2: "탄소 전극" },
+            { q: "비금속 원자들이 전자쌍을 공유하여 형성되는 화학 결합은?", a: "공유 결합", w1: "이온 결합", w2: "금속 결합" },
+            { q: "다음 중 약산에 해당하는 물질은?", a: "아세트산(CH3COOH)", w1: "염산(HCl)", w2: "질산(HNO3)" },
+            { q: "촉매는 화학 반응에서 무엇을 변화시켜 반응 속도를 조절하는가?", a: "활성화 에너지", w1: "반응열", w2: "엔탈피" },
+            { q: "아미노산들이 펩타이드 결합을 통해 길게 연결된 고분자 화합물은?", a: "단백질", w1: "탄수화물", w2: "지질" },
             { q: "주변의 열을 흡수하여 온도를 낮추는 반응은?", a: "흡열 반응", w1: "발열 반응", w2: "연소 반응" },
-            { q: "녹슨 철문을 열기 위해 산소를 떼어내는 반응은?", a: "환원 반응", w1: "산화 반응", w2: "중화 반응" },
-            { q: "마그네슘이 산소와 결합하며 빛을 내는 반응은 무슨 반응인가?", a: "산화 반응", w1: "환원 반응", w2: "치환 반응" },
-            { q: "레몬즙(산성)이 묻은 얼룩을 지우려면 어떤 성질의 물질을 써야 할까?", a: "염기성 물질", w1: "산성 물질", w2: "중성 물질" }
+            { q: "레몬즙(산성)이 묻은 얼룩을 지우려면 어떤 성질의 물질을 써야 할까?", a: "염기성 물질", w1: "산성 물질", w2: "중성 물질" },
+            { q: "산소를 잃거나, 전자를 얻거나, 산화수가 감소하는 반응은?", a: "환원 반응", w1: "산화 반응", w2: "치환 반응" },
+            { q: "알칼리 금속이 물과 격렬하게 반응할 때 발생하는 기체는?", a: "수소 기체", w1: "산소 기체", w2: "이산화탄소" },
+            { q: "주기율표에서 같은 세로줄에 위치하여 화학적 성질이 비슷한 원소들의 무리를 일컫는 말은?", a: "족(Group)", w1: "주기(Period)", w2: "블록(Block)" }
         ];
 
-        /* 15개 스테이지 데이터 (1:벽, 0:길, 2:가스함정, 3:포탈, 4:코인, S:시작점) 
-           문자열로 압축하여 15개 맵을 꽉꽉 채워넣음 */
+        /* 스테이지 데이터 (1:벽, 0:길, 2:가스함정, 3:포탈, 4:코인, S:시작점) 
+           첫 스테이지에도 퀴즈 2개 배치 완료 */
         const rawStages = [
-            ["11111111","1S000001","11111101","10000101","10110101","10130001","11111111","11111111"], // 1
+            ["11111111","1S002001","11111101","10040201","10110101","10130001","11111111","11111111"], // 1
             ["11111111","13011111","11211111","11014111","11000011","11111S11","11111111","11111111"], // 2
             ["11111111","11113011","11411211","11020011","11110111","11S00111","11111111","11111111"], // 3
             ["11111111","13020011","11111011","11402011","11011111","11000S11","11111111","11111111"], // 4
@@ -234,9 +241,8 @@
         let map = [], startC = 0, startR = 0;
         const canvas = document.getElementById("gameCanvas");
         const ctx = canvas.getContext("2d");
-        const tileSize = 60; // 8x8 맵 * 60px = 480px
+        const tileSize = 60; 
 
-        // 픽셀 플레이어
         const sprite = [
             [0,0,1,1,1,1,0,0], [0,0,2,2,2,2,0,0], [0,2,2,2,2,2,2,0],
             [0,0,3,3,3,3,0,0], [0,3,3,3,3,3,3,0], [0,2,3,3,3,3,2,0],
@@ -244,28 +250,28 @@
         ];
         const colors = { 1: "#cbd5e1", 2: "#ffcc99", 3: "#00ffcc", 4: "#334155", 5: "#475569" };
         
-        /* 완벽한 조작감을 위한 그리드 스냅 이동 시스템 */
         const player = {
-            c: 0, r: 0,       // 현재 그리드 좌표
-            tc: 0, tr: 0,     // 목표 그리드 좌표
-            x: 0, y: 0,       // 실제 픽셀 좌표
-            moving: false,
-            speed: 5          // 이동 픽셀 속도 (뚝뚝 끊기지 않게 부드럽게)
+            c: 0, r: 0, tc: 0, tr: 0, x: 0, y: 0, moving: false, speed: 5
         };
 
         let isQuizActive = false;
         let currentObs = { r: -1, c: -1 };
         let frameCount = 0;
 
-        // 키보드 세팅
         const keys = { ArrowUp:false, ArrowDown:false, ArrowLeft:false, ArrowRight:false, w:false, a:false, s:false, d:false };
-        window.addEventListener("keydown", e => { if (keys.hasOwnProperty(e.key)) keys[e.key] = true; });
+        
+        // 키보드 입력 시 스크롤 방지 및 우선순위 설정
+        window.addEventListener("keydown", e => { 
+            if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) e.preventDefault();
+            if (keys.hasOwnProperty(e.key)) keys[e.key] = true; 
+        });
         window.addEventListener("keyup", e => { if (keys.hasOwnProperty(e.key)) keys[e.key] = false; });
 
         const setupDpad = (id, k) => {
             const b = document.getElementById(id);
             b.addEventListener("mousedown", () => keys[k] = true);
             b.addEventListener("mouseup", () => keys[k] = false);
+            b.addEventListener("mouseleave", () => keys[k] = false);
             b.addEventListener("touchstart", e => { e.preventDefault(); keys[k] = true; });
             b.addEventListener("touchend", e => { e.preventDefault(); keys[k] = false; });
         };
@@ -292,14 +298,14 @@
                 alert("ALL CLEAR! 연구소를 완벽히 탈출했습니다!");
                 currentStageIndex = 0; switchScreen('start-screen'); return;
             }
-            // 맵 파싱
             map = [];
             const raw = rawStages[idx];
             for (let r=0; r<8; r++) {
                 let row = [];
                 for (let c=0; c<8; c++) {
                     let char = raw[r][c];
-                    if (char === 'S') { startR = r; startC = c; row.push(0); }
+                    // [핵심 개선] 시작 지점을 5로 저장하여 화면에 눈에 띄게 렌더링
+                    if (char === 'S') { startR = r; startC = c; row.push(5); } 
                     else { row.push(parseInt(char)); }
                 }
                 map.push(row);
@@ -328,7 +334,7 @@
 
         function triggerQuiz(r, c) {
             isQuizActive = true; currentObs = { r, c };
-            for (let k in keys) keys[k] = false;
+            for (let k in keys) keys[k] = false; // 진행 방향 리셋
 
             const q = quizDB[Math.floor(Math.random() * quizDB.length)];
             let btns = [
@@ -356,13 +362,12 @@
         function updatePlayer() {
             if (isQuizActive) return;
 
-            // 이동 중이 아닐 때 키 입력 확인 (한 칸씩 틱 단위로 맵핑)
             if (!player.moving) {
                 let dc = 0, dr = 0;
-                if (keys.ArrowUp || keys.w) dr = -1;
-                else if (keys.ArrowDown || keys.s) dr = 1;
-                else if (keys.ArrowLeft || keys.a) dc = -1;
+                if (keys.ArrowLeft || keys.a) dc = -1;
                 else if (keys.ArrowRight || keys.d) dc = 1;
+                else if (keys.ArrowUp || keys.w) dr = -1;
+                else if (keys.ArrowDown || keys.s) dr = 1;
 
                 if (dr !== 0 || dc !== 0) {
                     if (!isVoid(player.c + dc, player.r + dr)) {
@@ -371,9 +376,7 @@
                         player.moving = true;
                     }
                 }
-            } 
-            // 목표 타일을 향해 부드럽게 미끄러지기
-            else {
+            } else {
                 let targetX = player.tc * tileSize;
                 let targetY = player.tr * tileSize;
                 let dx = targetX - player.x;
@@ -400,26 +403,31 @@
                     const tx = c * tileSize, ty = r * tileSize;
                     
                     if (map[r][c] === 1) {
-                        // 벽: 서버랙/연구소 기둥 느낌의 디자인
                         ctx.fillStyle = "#0f172a"; ctx.fillRect(tx, ty, tileSize, tileSize);
                         ctx.fillStyle = "#020617"; ctx.fillRect(tx+4, ty+4, tileSize-8, tileSize-8);
                         ctx.strokeStyle = "#334155"; ctx.strokeRect(tx+4, ty+4, tileSize-8, tileSize-8);
                     } else {
-                        // 길: 메탈릭한 패널과 사이안 포인트 라인
+                        // 기본 길 바닥 렌더링
                         ctx.fillStyle = "#1e293b"; ctx.fillRect(tx, ty, tileSize, tileSize);
                         ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2; ctx.strokeRect(tx, ty, tileSize, tileSize);
                         ctx.fillStyle = "rgba(0,243,255,0.1)"; ctx.fillRect(tx + tileSize/2 - 2, ty + tileSize/2 - 2, 4, 4);
                         
-                        if (map[r][c] === 2) { // 가스
+                        if (map[r][c] === 5) { 
+                            // [핵심 개선] 시작 지점 (형광 초록색 패드와 START 텍스트)
+                            ctx.fillStyle = "rgba(0, 255, 102, 0.15)"; ctx.fillRect(tx+4, ty+4, tileSize-8, tileSize-8);
+                            ctx.strokeStyle = "#00ff66"; ctx.lineWidth = 2; ctx.strokeRect(tx+4, ty+4, tileSize-8, tileSize-8);
+                            ctx.fillStyle = "#00ff66"; ctx.font = "bold 12px monospace"; ctx.textAlign = "center";
+                            ctx.fillText("START", tx + tileSize/2, ty + tileSize/1.7);
+                        } else if (map[r][c] === 2) { 
                             ctx.fillStyle = "rgba(167, 38, 255, 0.3)"; ctx.fillRect(tx, ty, tileSize, tileSize);
                             ctx.fillStyle = "#ff00ff"; ctx.font = "24px Arial"; ctx.textAlign = "center";
                             ctx.fillText("☣️", tx + tileSize/2, ty + tileSize/1.5);
-                        } else if (map[r][c] === 3) { // 포탈(목표) 애니메이션
+                        } else if (map[r][c] === 3) { 
                             let radius = 10 + Math.sin(frameCount * 0.1) * 5;
                             ctx.beginPath(); ctx.arc(tx + tileSize/2, ty + tileSize/2, radius, 0, Math.PI*2);
                             ctx.fillStyle = "rgba(0, 243, 255, 0.5)"; ctx.fill();
                             ctx.strokeStyle = "#00f3ff"; ctx.stroke();
-                        } else if (map[r][c] === 4) { // 코어 아이템
+                        } else if (map[r][c] === 4) { 
                             ctx.fillStyle = "#ffd700"; ctx.fillRect(tx + tileSize/2 - 6, ty + tileSize/2 - 6, 12, 12);
                             ctx.strokeStyle = "#fff"; ctx.strokeRect(tx + tileSize/2 - 6, ty + tileSize/2 - 6, 12, 12);
                         }
@@ -427,7 +435,6 @@
                 }
             }
             
-            // 캐릭터 도트 렌더링
             const pSize = (tileSize * 0.7) / 8; 
             const offsetX = player.x + (tileSize - tileSize * 0.7) / 2;
             const offsetY = player.y + (tileSize - tileSize * 0.7) / 2;
