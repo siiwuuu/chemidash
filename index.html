@@ -11,14 +11,14 @@
         body {
             margin: 0;
             padding: 0;
-            background-color: #0b0f19; /* 깊은 네이비 배경 (사이버펑크 느낌) */
+            background-color: #0b0f19;
             color: #fff;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            touch-action: none; /* 모바일/패드에서 스크롤 방지 */
+            touch-action: none;
             overflow: hidden;
         }
 
@@ -29,7 +29,7 @@
             align-items: center;
         }
 
-        /* 캔버스 (게임 맵) 네온 효과 */
+        /* 캔버스 맵 스타일 */
         #gameCanvas {
             background-color: #151b29;
             border: 2px solid #00f3ff;
@@ -37,7 +37,7 @@
             border-radius: 8px;
         }
 
-        /* 모바일/아이패드 가상 방향키 (D-pad) */
+        /* 모바일 방향키 */
         #d-pad {
             margin-top: 20px;
             display: flex;
@@ -69,24 +69,21 @@
             box-shadow: 0 0 15px #00f3ff;
         }
 
-        /* 퀴즈 팝업창 (현재는 숨김 처리) */
+        /* 퀴즈 팝업창 */
         #quiz-popup {
             position: absolute;
             top: 50px;
             width: 80%;
             max-width: 320px;
             background: rgba(11, 15, 25, 0.95);
-            border: 2px solid #ff00ff; /* 마젠타색 네온 장애물 경고 느낌 */
+            border: 2px solid #ff00ff;
             box-shadow: 0 0 20px #ff00ff;
             padding: 20px;
             text-align: center;
             border-radius: 10px;
             z-index: 10;
         }
-
-        .hidden {
-            display: none;
-        }
+        .hidden { display: none; }
     </style>
 </head>
 <body>
@@ -96,15 +93,11 @@
         <div id="quiz-popup" class="hidden">
             <h2 id="quiz-question" style="color: #ff00ff; text-shadow: 0 0 5px #ff00ff;">[경고] 산성 가스 감지!</h2>
             <p>이 가스를 중화시키기 위해 필요한 물질은?</p>
-            <div id="quiz-options">
-                <!-- 옵션 버튼들이 들어갈 자리 -->
-            </div>
+            <div id="quiz-options"></div>
         </div>
 
-        <!-- 게임 캔버스 (아바타가 돌아다닐 맵) -->
-        <canvas id="gameCanvas" width="350" height="400"></canvas>
+        <canvas id="gameCanvas" width="350" height="350"></canvas>
 
-        <!-- 모바일 및 아이패드용 터치 방향키 -->
         <div id="d-pad">
             <button class="dir-btn" id="btn-up">▲</button>
             <div class="horizontal-btns">
@@ -117,125 +110,155 @@
 
     <script>
         /* ============================
-           JavaScript (게임 로직 및 조작)
+           JavaScript (게임 로직)
            ============================ */
         const canvas = document.getElementById("gameCanvas");
         const ctx = canvas.getContext("2d");
 
-        // 주인공 아바타 설정 (디테일 추가)
+        // 1. 미로 맵 설정 (10x10 그리드, 0: 길, 1: 벽, 2: 화학 장애물)
+        const tileSize = 35;
+        const map = [
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            [1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+            [1, 0, 1, 0, 1, 0, 1, 1, 0, 1],
+            [1, 0, 1, 0, 0, 0, 0, 1, 0, 1],
+            [1, 0, 1, 1, 1, 1, 0, 1, 0, 1],
+            [1, 0, 0, 0, 0, 1, 0, 1, 0, 1],
+            [1, 1, 1, 1, 0, 1, 0, 1, 0, 1],
+            [1, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+            [1, 0, 0, 0, 0, 1, 0, 2, 0, 1], // [8][7] 위치에 산성 가스(2) 배치
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        ];
+
+        // 2. 픽셀 아트 사람 캐릭터 데이터 (8x8 배열)
+        // 0: 투명, 1: 머리카락, 2: 피부, 3: 옷, 4: 바지, 5: 신발
+        const pixelSprite = [
+            [0, 0, 1, 1, 1, 1, 0, 0],
+            [0, 0, 2, 2, 2, 2, 0, 0],
+            [0, 2, 2, 2, 2, 2, 2, 0],
+            [0, 0, 3, 3, 3, 3, 0, 0],
+            [0, 3, 3, 3, 3, 3, 3, 0],
+            [0, 2, 3, 3, 3, 3, 2, 0],
+            [0, 0, 4, 4, 4, 4, 0, 0],
+            [0, 0, 5, 0, 0, 5, 0, 0]
+        ];
+
+        const pixelColors = {
+            1: "#333333", // 머리색
+            2: "#ffcc99", // 살구색 피부
+            3: "#00ffcc", // 옷 색 (나중에 커스텀 가능)
+            4: "#2c3e50", // 바지 색
+            5: "#7f8c8d"  // 신발 색
+        };
+
         const player = {
-            x: 165,
-            y: 180,
-            width: 24, // 캐릭터를 조금 더 크게
-            height: 24,
-            speed: 3.5,
+            x: 40,  // 시작 위치 X
+            y: 40,  // 시작 위치 Y
+            size: 24, // 캐릭터 전체 크기 (픽셀 하나당 3px * 8 = 24px)
+            speed: 3,
             dx: 0,
-            dy: 0,
-            color: "#00ffcc",       // 몸통 메인 색상 (민트)
-            visorColor: "#ffffff",  // 사이버 고글 색상 (흰색)
-            coreColor: "#ff00ff"    // 가슴 에너지 코어 색상 (마젠타)
+            dy: 0
         };
 
-        // 키보드 눌림 상태를 추적하는 객체
-        const keys = {
-            ArrowUp: false,
-            ArrowDown: false,
-            ArrowLeft: false,
-            ArrowRight: false,
-            w: false, a: false, s: false, d: false
-        };
+        const keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false, w: false, a: false, s: false, d: false };
 
-        // PC 키보드 이벤트 리스너
-        window.addEventListener("keydown", (e) => {
-            if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
-        });
-        window.addEventListener("keyup", (e) => {
-            if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
-        });
+        window.addEventListener("keydown", (e) => { if (keys.hasOwnProperty(e.key)) keys[e.key] = true; });
+        window.addEventListener("keyup", (e) => { if (keys.hasOwnProperty(e.key)) keys[e.key] = false; });
 
-        // 모바일/아이패드 가상 방향키 이벤트 리스너 함수
         const setupDpad = (id, key) => {
             const btn = document.getElementById(id);
-            // 마우스 조작 (PC 테스트용)
             btn.addEventListener("mousedown", () => keys[key] = true);
             btn.addEventListener("mouseup", () => keys[key] = false);
             btn.addEventListener("mouseleave", () => keys[key] = false);
-            // 터치 조작 (모바일/아이패드용)
             btn.addEventListener("touchstart", (e) => { e.preventDefault(); keys[key] = true; });
             btn.addEventListener("touchend", (e) => { e.preventDefault(); keys[key] = false; });
         };
+        setupDpad("btn-up", "ArrowUp"); setupDpad("btn-down", "ArrowDown");
+        setupDpad("btn-left", "ArrowLeft"); setupDpad("btn-right", "ArrowRight");
 
-        // D-pad 버튼 연결
-        setupDpad("btn-up", "ArrowUp");
-        setupDpad("btn-down", "ArrowDown");
-        setupDpad("btn-left", "ArrowLeft");
-        setupDpad("btn-right", "ArrowRight");
+        // 벽 충돌 체크 함수
+        function isWall(x, y) {
+            const col = Math.floor(x / tileSize);
+            const row = Math.floor(y / tileSize);
+            if (row < 0 || row >= map.length || col < 0 || col >= map[0].length) return true;
+            return map[row][col] === 1; // 1이면 벽
+        }
 
-        // 플레이어 이동 계산 함수
+        // 플레이어 이동 및 충돌 처리
         function movePlayer() {
-            player.dx = 0;
-            player.dy = 0;
-
-            // 상하좌우 부드러운 이동
+            player.dx = 0; player.dy = 0;
             if (keys.ArrowUp || keys.w) player.dy = -player.speed;
             if (keys.ArrowDown || keys.s) player.dy = player.speed;
             if (keys.ArrowLeft || keys.a) player.dx = -player.speed;
             if (keys.ArrowRight || keys.d) player.dx = player.speed;
 
-            // 대각선 이동 시 속도 보정
+            // 대각선 보정
             if (player.dx !== 0 && player.dy !== 0) {
-                player.dx *= 0.707;
-                player.dy *= 0.707;
+                player.dx *= 0.707; player.dy *= 0.707;
             }
 
-            player.x += player.dx;
-            player.y += player.dy;
+            // X축 이동 및 벽 충돌 체크
+            let nextX = player.x + player.dx;
+            if (!isWall(nextX, player.y) && !isWall(nextX + player.size, player.y) &&
+                !isWall(nextX, player.y + player.size) && !isWall(nextX + player.size, player.y + player.size)) {
+                player.x = nextX;
+            }
 
-            // 화면 밖으로 나가지 않도록 벽(경계) 처리
-            if (player.x < 0) player.x = 0;
-            if (player.y < 0) player.y = 0;
-            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
-            if (player.y + player.height > canvas.height) player.y = canvas.height - player.height;
+            // Y축 이동 및 벽 충돌 체크
+            let nextY = player.y + player.dy;
+            if (!isWall(player.x, nextY) && !isWall(player.x + player.size, nextY) &&
+                !isWall(player.x, nextY + player.size) && !isWall(player.x + player.size, nextY + player.size)) {
+                player.y = nextY;
+            }
         }
 
-        // 화면 렌더링 함수
         function draw() {
-            // 화면 지우기 (잔상 제거)
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 1. 캐릭터 몸통 (모서리가 둥근 사각형)
-            ctx.shadowBlur = 10;
-            ctx.shadowColor = player.color;
-            ctx.fillStyle = player.color;
-            ctx.beginPath();
-            ctx.roundRect(player.x, player.y, player.width, player.height, 6); 
-            ctx.fill();
+            // 1. 미로 맵 그리기
+            for (let row = 0; row < map.length; row++) {
+                for (let col = 0; col < map[row].length; col++) {
+                    const tileX = col * tileSize;
+                    const tileY = row * tileSize;
 
-            // 2. 미래지향적 바이저(고글) 그리기
-            ctx.shadowBlur = 5;
-            ctx.shadowColor = player.visorColor;
-            ctx.fillStyle = player.visorColor;
-            ctx.fillRect(player.x + 4, player.y + 5, player.width - 8, 6);
+                    if (map[row][col] === 1) {
+                        // 네온 벽
+                        ctx.fillStyle = "#1c2841";
+                        ctx.strokeStyle = "#00f3ff";
+                        ctx.lineWidth = 2;
+                        ctx.fillRect(tileX, tileY, tileSize, tileSize);
+                        ctx.strokeRect(tileX, tileY, tileSize, tileSize);
+                    } else if (map[row][col] === 2) {
+                        // 화학 장애물 (예: 산성 가스)
+                        ctx.fillStyle = "rgba(255, 0, 255, 0.5)"; // 마젠타색 독가스 느낌
+                        ctx.fillRect(tileX, tileY, tileSize, tileSize);
+                        ctx.fillStyle = "#ff00ff";
+                        ctx.font = "20px Arial";
+                        ctx.textAlign = "center";
+                        ctx.fillText("☣️", tileX + tileSize / 2, tileY + tileSize / 1.5);
+                    }
+                }
+            }
 
-            // 3. 가슴의 에너지 코어 그리기
-            ctx.shadowBlur = 10;
-            ctx.shadowColor = player.coreColor;
-            ctx.fillStyle = player.coreColor;
-            ctx.beginPath();
-            ctx.arc(player.x + player.width / 2, player.y + 17, 3, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.shadowBlur = 0; // 다른 거 그릴 때 영향 안 주도록 초기화
+            // 2. 픽셀 아트 사람 캐릭터 그리기
+            const pSize = player.size / 8; // 픽셀 한 칸의 크기 (24/8 = 3px)
+            for (let r = 0; r < pixelSprite.length; r++) {
+                for (let c = 0; c < pixelSprite[r].length; c++) {
+                    const colorCode = pixelSprite[r][c];
+                    if (colorCode !== 0) {
+                        ctx.fillStyle = pixelColors[colorCode];
+                        ctx.fillRect(player.x + (c * pSize), player.y + (r * pSize), pSize, pSize);
+                    }
+                }
+            }
         }
 
-        // 게임 루프 (초당 약 60프레임으로 끊김 없이 실행)
         function gameLoop() {
             movePlayer();
             draw();
             requestAnimationFrame(gameLoop);
         }
 
-        // 게임 루프 시작!
         gameLoop();
     </script>
 </body>
