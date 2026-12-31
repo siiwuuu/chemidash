@@ -29,7 +29,6 @@
             align-items: center;
         }
 
-        /* 캔버스 맵 스타일 */
         #gameCanvas {
             background-color: #151b29;
             border: 2px solid #00f3ff;
@@ -37,7 +36,6 @@
             border-radius: 8px;
         }
 
-        /* 모바일 방향키 */
         #d-pad {
             margin-top: 20px;
             display: flex;
@@ -46,10 +44,7 @@
             gap: 5px;
         }
 
-        .horizontal-btns {
-            display: flex;
-            gap: 60px;
-        }
+        .horizontal-btns { display: flex; gap: 60px; }
 
         .dir-btn {
             width: 60px;
@@ -69,10 +64,10 @@
             box-shadow: 0 0 15px #00f3ff;
         }
 
-        /* 퀴즈 팝업창 */
+        /* 퀴즈 팝업창 및 버튼 디자인 */
         #quiz-popup {
             position: absolute;
-            top: 50px;
+            top: 40px;
             width: 80%;
             max-width: 320px;
             background: rgba(11, 15, 25, 0.95);
@@ -83,7 +78,27 @@
             border-radius: 10px;
             z-index: 10;
         }
+        
         .hidden { display: none; }
+
+        .quiz-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: rgba(0, 243, 255, 0.1);
+            color: #00f3ff;
+            border: 1px solid #00f3ff;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-btn:hover, .quiz-btn:active {
+            background: rgba(0, 243, 255, 0.4);
+            box-shadow: 0 0 10px #00f3ff;
+        }
     </style>
 </head>
 <body>
@@ -92,8 +107,10 @@
         <!-- 퀴즈 팝업 UI -->
         <div id="quiz-popup" class="hidden">
             <h2 id="quiz-question" style="color: #ff00ff; text-shadow: 0 0 5px #ff00ff;">[경고] 산성 가스 감지!</h2>
-            <p>이 가스를 중화시키기 위해 필요한 물질은?</p>
-            <div id="quiz-options"></div>
+            <p id="quiz-desc">이 가스를 중화시켜 통과하기 위해 필요한 물질은?</p>
+            <div id="quiz-options">
+                <!-- 자바스크립트에서 버튼이 추가됩니다 -->
+            </div>
         </div>
 
         <canvas id="gameCanvas" width="350" height="350"></canvas>
@@ -115,7 +132,6 @@
         const canvas = document.getElementById("gameCanvas");
         const ctx = canvas.getContext("2d");
 
-        // 1. 미로 맵 설정 (10x10 그리드, 0: 길, 1: 벽, 2: 화학 장애물)
         const tileSize = 35;
         const map = [
             [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
@@ -126,12 +142,10 @@
             [1, 0, 0, 0, 0, 1, 0, 1, 0, 1],
             [1, 1, 1, 1, 0, 1, 0, 1, 0, 1],
             [1, 0, 0, 1, 0, 0, 0, 1, 0, 1],
-            [1, 0, 0, 0, 0, 1, 0, 2, 0, 1], // [8][7] 위치에 산성 가스(2) 배치
+            [1, 0, 0, 0, 0, 1, 0, 2, 0, 1], // 산성 가스(2) 위치
             [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         ];
 
-        // 2. 픽셀 아트 사람 캐릭터 데이터 (8x8 배열)
-        // 0: 투명, 1: 머리카락, 2: 피부, 3: 옷, 4: 바지, 5: 신발
         const pixelSprite = [
             [0, 0, 1, 1, 1, 1, 0, 0],
             [0, 0, 2, 2, 2, 2, 0, 0],
@@ -143,22 +157,15 @@
             [0, 0, 5, 0, 0, 5, 0, 0]
         ];
 
-        const pixelColors = {
-            1: "#333333", // 머리색
-            2: "#ffcc99", // 살구색 피부
-            3: "#00ffcc", // 옷 색 (나중에 커스텀 가능)
-            4: "#2c3e50", // 바지 색
-            5: "#7f8c8d"  // 신발 색
-        };
+        const pixelColors = { 1: "#333333", 2: "#ffcc99", 3: "#00ffcc", 4: "#2c3e50", 5: "#7f8c8d" };
 
         const player = {
-            x: 40,  // 시작 위치 X
-            y: 40,  // 시작 위치 Y
-            size: 24, // 캐릭터 전체 크기 (픽셀 하나당 3px * 8 = 24px)
-            speed: 3,
-            dx: 0,
-            dy: 0
+            x: 40, y: 40, size: 24, speed: 3, dx: 0, dy: 0
         };
+
+        // 게임 상태 관리 변수
+        let isQuizActive = false;
+        let currentObstacle = { row: -1, col: -1 };
 
         const keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false, w: false, a: false, s: false, d: false };
 
@@ -176,61 +183,108 @@
         setupDpad("btn-up", "ArrowUp"); setupDpad("btn-down", "ArrowDown");
         setupDpad("btn-left", "ArrowLeft"); setupDpad("btn-right", "ArrowRight");
 
-        // 벽 충돌 체크 함수
         function isWall(x, y) {
             const col = Math.floor(x / tileSize);
             const row = Math.floor(y / tileSize);
             if (row < 0 || row >= map.length || col < 0 || col >= map[0].length) return true;
-            return map[row][col] === 1; // 1이면 벽
+            return map[row][col] === 1;
         }
 
-        // 플레이어 이동 및 충돌 처리
+        // 특정 좌표에 화학 장애물(2)이 있는지 체크하고 퀴즈 발생
+        function checkObstacle(x, y) {
+            const col = Math.floor(x / tileSize);
+            const row = Math.floor(y / tileSize);
+            
+            if (map[row][col] === 2 && !isQuizActive) {
+                triggerQuiz(row, col);
+            }
+        }
+
+        function triggerQuiz(row, col) {
+            isQuizActive = true;
+            currentObstacle = { row: row, col: col };
+
+            // 캐릭터가 계속 미끄러지지 않도록 키 입력 강제 초기화
+            for (let key in keys) keys[key] = false;
+
+            const quizPopup = document.getElementById("quiz-popup");
+            const quizOptions = document.getElementById("quiz-options");
+
+            // 퀴즈 문제 세팅 (산성 가스 중화 반응)
+            quizOptions.innerHTML = `
+                <button class="quiz-btn" onclick="submitAnswer(true)">수산화 나트륨 (NaOH)</button>
+                <button class="quiz-btn" onclick="submitAnswer(false)">염화 나트륨 (NaCl)</button>
+                <button class="quiz-btn" onclick="submitAnswer(false)">황산 (H2SO4)</button>
+            `;
+            quizPopup.classList.remove("hidden");
+        }
+
+        // 버튼 클릭 시 정답/오답 판별 (HTML에서 호출 가능하도록 전역 설정)
+        window.submitAnswer = function(isCorrect) {
+            const quizPopup = document.getElementById("quiz-popup");
+            quizPopup.classList.add("hidden"); // 팝업 닫기
+
+            if (isCorrect) {
+                alert("정답입니다! 중화 반응이 일어나 산성 가스가 물과 염으로 변해 사라졌습니다.");
+                // 맵에서 장애물 제거 (길로 바꿈)
+                map[currentObstacle.row][currentObstacle.col] = 0;
+            } else {
+                alert("오답입니다! 독가스 피해를 입어 시작 지점으로 후퇴합니다.");
+                // 오답 시 페널티: 시작 지점으로 강제 이동
+                player.x = 40;
+                player.y = 40;
+            }
+            
+            isQuizActive = false; // 게임 재개
+        };
+
         function movePlayer() {
+            if (isQuizActive) return; // 퀴즈 창이 떠있으면 이동 금지
+
             player.dx = 0; player.dy = 0;
             if (keys.ArrowUp || keys.w) player.dy = -player.speed;
             if (keys.ArrowDown || keys.s) player.dy = player.speed;
             if (keys.ArrowLeft || keys.a) player.dx = -player.speed;
             if (keys.ArrowRight || keys.d) player.dx = player.speed;
 
-            // 대각선 보정
             if (player.dx !== 0 && player.dy !== 0) {
                 player.dx *= 0.707; player.dy *= 0.707;
             }
 
-            // X축 이동 및 벽 충돌 체크
             let nextX = player.x + player.dx;
             if (!isWall(nextX, player.y) && !isWall(nextX + player.size, player.y) &&
                 !isWall(nextX, player.y + player.size) && !isWall(nextX + player.size, player.y + player.size)) {
                 player.x = nextX;
             }
 
-            // Y축 이동 및 벽 충돌 체크
             let nextY = player.y + player.dy;
             if (!isWall(player.x, nextY) && !isWall(player.x + player.size, nextY) &&
                 !isWall(player.x, nextY + player.size) && !isWall(player.x + player.size, nextY + player.size)) {
                 player.y = nextY;
             }
+
+            // 캐릭터의 중심점(가운데)을 기준으로 장애물(가스)에 닿았는지 체크
+            const centerX = player.x + player.size / 2;
+            const centerY = player.y + player.size / 2;
+            checkObstacle(centerX, centerY);
         }
 
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 1. 미로 맵 그리기
             for (let row = 0; row < map.length; row++) {
                 for (let col = 0; col < map[row].length; col++) {
                     const tileX = col * tileSize;
                     const tileY = row * tileSize;
 
                     if (map[row][col] === 1) {
-                        // 네온 벽
                         ctx.fillStyle = "#1c2841";
                         ctx.strokeStyle = "#00f3ff";
                         ctx.lineWidth = 2;
                         ctx.fillRect(tileX, tileY, tileSize, tileSize);
                         ctx.strokeRect(tileX, tileY, tileSize, tileSize);
                     } else if (map[row][col] === 2) {
-                        // 화학 장애물 (예: 산성 가스)
-                        ctx.fillStyle = "rgba(255, 0, 255, 0.5)"; // 마젠타색 독가스 느낌
+                        ctx.fillStyle = "rgba(255, 0, 255, 0.5)";
                         ctx.fillRect(tileX, tileY, tileSize, tileSize);
                         ctx.fillStyle = "#ff00ff";
                         ctx.font = "20px Arial";
@@ -240,8 +294,7 @@
                 }
             }
 
-            // 2. 픽셀 아트 사람 캐릭터 그리기
-            const pSize = player.size / 8; // 픽셀 한 칸의 크기 (24/8 = 3px)
+            const pSize = player.size / 8;
             for (let r = 0; r < pixelSprite.length; r++) {
                 for (let c = 0; c < pixelSprite[r].length; c++) {
                     const colorCode = pixelSprite[r][c];
