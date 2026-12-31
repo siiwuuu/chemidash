@@ -33,42 +33,125 @@
         .screen {
             display: none; flex-direction: column; align-items: center; justify-content: center;
             width: 100%; height: 100%; text-align: center; z-index: 10; position: relative;
+            overflow-y: auto; padding: 16px; box-sizing: border-box;
         }
         .active-screen { display: flex; }
 
         h1 { 
-            font-size: 48px; color: #00f3ff; margin-bottom: 0; 
+            font-size: 46px; color: #00f3ff; margin-bottom: 0; 
             text-transform: uppercase; letter-spacing: 2px;
             text-shadow: 2px 2px 0px #ff00ff, -2px -2px 0px #000;
         }
-        h2 { color: #f8fafc; font-size: 20px; letter-spacing: 5px; margin-bottom: 30px; }
-        p { font-size: 15px; line-height: 1.6; max-width: 80%; background: rgba(0,0,0,0.5); padding: 15px; border-left: 3px solid #00f3ff; text-align: left; }
+        h2 { color: #f8fafc; font-size: 20px; letter-spacing: 4px; margin-bottom: 24px; }
+        p {
+            font-size: 14px; line-height: 1.65; max-width: 360px;
+            background: rgba(0,0,0,0.55); padding: 15px;
+            border-left: 3px solid #00f3ff; text-align: left;
+            word-break: keep-all;
+        }
         
         .btn {
             background: rgba(0, 243, 255, 0.1);
-            border: none; color: #00f3ff; padding: 15px 40px;
-            font-size: 18px; font-weight: bold; font-family: inherit;
-            margin: 10px; cursor: pointer;
+            border: none; color: #00f3ff; padding: 14px 36px;
+            font-size: 17px; font-weight: bold; font-family: inherit;
+            margin: 8px; cursor: pointer;
             clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
             border-bottom: 2px solid #00f3ff; border-right: 2px solid #00f3ff;
             transition: all 0.2s;
         }
         .btn:hover, .btn:active { background: #00f3ff; color: #000; transform: translateY(2px); }
 
-        .shop-item {
-            display: flex; justify-content: space-between; align-items: center;
-            width: 320px; padding: 10px 20px; margin: 10px 0;
-            background: rgba(15, 23, 42, 0.8); border: 1px solid #334155;
-            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        .btn-danger {
+            background: rgba(255, 51, 102, 0.12);
+            color: #ff3366;
+            border-bottom-color: #ff3366;
+            border-right-color: #ff3366;
+        }
+        .btn-danger:hover, .btn-danger:active { background: #ff3366; color: #fff; }
+
+        .shop-section-title {
+            width: 320px; max-width: 92%;
+            text-align: left; font-size: 13px; color: #94a3b8;
+            letter-spacing: 2px; margin: 12px 0 4px;
+            border-bottom: 1px solid #334155; padding-bottom: 3px;
         }
 
-        #game-ui { position: relative; width: 100%; max-width: 520px; padding: 10px; box-sizing: border-box; }
+        .shop-item {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 320px; max-width: 92%; padding: 8px 16px; margin: 6px 0;
+            background: rgba(15, 23, 42, 0.85); border: 1px solid #334155;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            box-sizing: border-box; font-size: 14px;
+        }
+
+        #shop-msg {
+            min-height: 20px; font-size: 13px; color: #00ff66;
+            margin: 8px 0 4px; letter-spacing: 0.5px;
+        }
+        #shop-msg.err { color: #ff3366; }
+
+        /* 게임 오버 화면 */
+        #gameover-screen h1 {
+            color: #ff3366;
+            text-shadow: 2px 2px 0px #000, 0 0 24px rgba(255, 51, 102, 0.65);
+            font-size: 42px;
+        }
+        .gameover-stats {
+            width: 300px; max-width: 88%;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid #ff3366; border-top: 3px solid #ff3366;
+            padding: 16px 20px; margin: 16px 0 20px;
+            text-align: left; font-size: 15px; line-height: 2;
+            box-shadow: 0 0 25px rgba(255, 51, 102, 0.2);
+        }
+        .gameover-stats span.val { color: #00f3ff; float: right; font-weight: bold; }
+        .gameover-stats span.val-red { color: #ff3366; float: right; font-weight: bold; }
+        .gameover-stats span.val-gold { color: #ffd700; float: right; font-weight: bold; }
+
+        #game-ui { position: relative; width: 100%; max-width: 500px; padding: 6px; box-sizing: border-box; }
         
         #hud {
-            display: flex; justify-content: space-between;
-            background: rgba(2, 6, 23, 0.9); padding: 10px 20px;
+            display: flex; justify-content: space-between; align-items: center; gap: 6px;
+            background: rgba(2, 6, 23, 0.92); padding: 8px 12px;
             border: 1px solid #334155; border-bottom: 2px solid #00f3ff;
-            margin-bottom: 10px; font-weight: bold; font-size: 18px; color: #00f3ff;
+            margin-bottom: 8px; font-weight: bold; font-size: 14px; color: #00f3ff;
+        }
+        .hud-left { display: flex; align-items: center; gap: 10px; }
+        .hud-right { display: flex; align-items: center; gap: 8px; }
+        .hud-mini-btn {
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            font-family: inherit;
+            font-size: 11px;
+            padding: 4px 7px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        .hud-mini-btn:hover, .hud-mini-btn:active {
+            border-color: #00f3ff; color: #00f3ff;
+        }
+
+        /* 수명(하트) UI */
+        #hp-display {
+            letter-spacing: 2px;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+        }
+        .heart-on {
+            color: #ff3366;
+            text-shadow: 0 0 8px rgba(255, 51, 102, 0.75);
+        }
+        .heart-off {
+            color: #334155;
+        }
+        @keyframes lowHpBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        #hp-display.low-hp {
+            animation: lowHpBlink 0.65s infinite;
         }
 
         #canvas-wrapper {
@@ -84,17 +167,36 @@
             image-rendering: pixelated; 
         }
 
-        /* 상단 토스트 메시지 (정답/오답/스테이지 클리어 알림) */
+        /* 수명 1칸 위험 시 붉은 테두리 비네트 */
+        #danger-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            box-shadow: inset 0 0 42px rgba(255, 51, 102, 0.65);
+            transition: opacity 0.3s ease;
+            z-index: 6;
+        }
+        #danger-vignette.active {
+            opacity: 1;
+            animation: vignettePulse 1s infinite;
+        }
+        @keyframes vignettePulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* 상단 토스트 메시지 */
         #canvas-toast {
             position: absolute;
             top: 12px; left: 50%;
             transform: translateX(-50%) translateY(-10px);
-            padding: 8px 18px;
-            font-size: 15px; font-weight: bold;
-            letter-spacing: 1px;
+            padding: 8px 16px;
+            font-size: 14px; font-weight: bold;
+            letter-spacing: 0.5px;
             white-space: nowrap;
             border: 1px solid #00f3ff;
-            background: rgba(2, 6, 23, 0.92);
+            background: rgba(2, 6, 23, 0.94);
             color: #00f3ff;
             box-shadow: 0 0 18px rgba(0, 243, 255, 0.35);
             opacity: 0;
@@ -121,9 +223,9 @@
 
         /* 십자형 D-Pad 레이아웃 */
         #d-pad { 
-            margin-top: 15px; 
+            margin-top: 12px; 
             display: grid; 
-            grid-template-columns: repeat(3, 65px); 
+            grid-template-columns: repeat(3, 62px); 
             grid-gap: 5px; 
             justify-content: center;
         }
@@ -133,9 +235,9 @@
         #btn-down { grid-column: 2; grid-row: 3; }
 
         .dir-btn {
-            width: 65px; height: 65px;
+            width: 62px; height: 62px;
             background: rgba(15, 23, 42, 0.9);
-            border: 1px solid #334155; color: #94a3b8; font-size: 28px;
+            border: 1px solid #334155; color: #94a3b8; font-size: 26px;
             cursor: pointer;
             border-radius: 8px;
         }
@@ -147,9 +249,10 @@
             width: 90%; max-width: 340px;
             background: rgba(2, 6, 23, 0.97);
             border: 1px solid #ff00ff; border-top: 4px solid #ff00ff;
-            padding: 20px; text-align: center; z-index: 20; display: none;
+            padding: 18px 20px; text-align: center; z-index: 20; display: none;
             box-shadow: 0 10px 30px rgba(255, 0, 255, 0.25);
             transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
         }
         #quiz-popup.correct-state {
             border-color: #00ff66; border-top-color: #00ff66;
@@ -161,6 +264,27 @@
             animation: popupShake 0.35s ease;
         }
 
+        /* 퀴즈 제한시간 바 */
+        .quiz-timer-header {
+            display: flex; justify-content: space-between; font-size: 12px;
+            color: #94a3b8; margin-bottom: 4px;
+        }
+        #quiz-timer-text.urgent { color: #ff3366; font-weight: bold; }
+        .quiz-timer-wrap {
+            width: 100%; height: 6px;
+            background: #1e293b; border-radius: 3px; overflow: hidden;
+            margin-bottom: 12px;
+        }
+        #quiz-timer-bar {
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, #00f3ff, #ff00ff);
+            transition: width 0.08s linear;
+        }
+        #quiz-timer-bar.urgent {
+            background: #ff3366;
+            box-shadow: 0 0 10px #ff3366;
+        }
+
         @keyframes popupShake {
             0%, 100% { transform: translateX(-50%); }
             20% { transform: translateX(calc(-50% - 8px)); }
@@ -170,7 +294,7 @@
         }
 
         .quiz-btn {
-            display: block; width: 100%; padding: 12px; margin: 8px 0;
+            display: block; width: 100%; padding: 11px; margin: 7px 0;
             background: transparent; color: #f8fafc;
             border: 1px solid #334155; font-family: inherit; font-size: 14px; cursor: pointer; text-align: left;
             word-break: keep-all; line-height: 1.4;
@@ -195,17 +319,17 @@
             box-shadow: 0 0 14px rgba(255, 51, 102, 0.35);
         }
 
-        /* 팝업 내부 결과 메시지 박스 */
         #quiz-feedback {
             display: none;
             margin-top: 12px;
             padding: 10px 12px;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
             line-height: 1.45;
             border: 1px solid transparent;
             text-align: center;
             word-break: keep-all;
+            white-space: pre-line;
         }
         #quiz-feedback.success {
             display: block;
@@ -223,61 +347,112 @@
 </head>
 <body>
 
+    <!-- 1. 시작 화면 -->
     <div id="start-screen" class="screen active-screen">
         <h1>CHEMI-DASH</h1>
         <h2>[ ESCAPE THE LAB ]</h2>
         <div style="margin-bottom: 20px;">
             <button class="btn" onclick="switchScreen('tutorial-screen')">SYSTEM START</button>
-            <button class="btn" onclick="switchScreen('shop-screen')">AVATAR SHOP</button>
+            <button class="btn" onclick="openShop('start-screen')">AVATAR SHOP</button>
         </div>
     </div>
 
+    <!-- 2. 게임 설명 -->
     <div id="tutorial-screen" class="screen">
         <h2 style="color:#00f3ff;">[ MANUAL ]</h2>
         <p>
             > <b>MISSION:</b> 연구소 15구역을 돌파하라.<br>
             > <b>MOVE:</b> 키보드 방향키 / 화면 십자 패드<br>
-            > <b>HAZARD (보라색 가스):</b> 독가스 감지. 화학 반응 퀴즈를 풀어 길을 열어라. (+5 CORES)<br>
-            > <b>CORES (노란색 큐브):</b> 원소 코인을 모아 아바타를 업그레이드하라. (+10 CORES)
+            > <b>HP (♥ 3칸):</b> 수명이 0이 되면 게임 오버!<br>
+            > <b>HAZARD (☣️ 보라색):</b> 15초 내 퀴즈 정답 시 해제 (+5 CORES) / 오답·시간 초과 시 -1 HP 및 복귀<br>
+            > <b>SHOCK FLOOR (⚡):</b> 노란 경고 후 빨간 방전 발생! 방전 중 밟으면 -1 HP<br>
+            > <b>CORES (노란 큐브):</b> 코인을 모아 상점에서 색상·회복·방호복을 구매 (+10 CORES)
         </p>
         <button class="btn" onclick="startGame()">ENTER LAB</button>
     </div>
 
+    <!-- 3. 아바타 및 생존 상점 -->
     <div id="shop-screen" class="screen">
-        <h2 style="color:#00f3ff;">[ BLACK MARKET ]</h2>
-        <h3 id="shop-coin-display" style="color:#ffd700;">CORES: 0</h3>
-        
+        <h2 style="color:#00f3ff; margin-bottom: 10px;">[ BLACK MARKET ]</h2>
+        <div style="font-size: 16px; margin-bottom: 4px;">
+            <span id="shop-coin-display" style="color:#ffd700; margin-right: 14px;">CORES: 0</span>
+            <span id="shop-hp-display" style="color:#ff3366;">HP: 3 / 3</span>
+        </div>
+        <div id="shop-msg"></div>
+
+        <div class="shop-section-title">SURVIVAL ITEMS</div>
+        <div class="shop-item">
+            <span style="color:#00ff66">수명 회복 +1 HP (15 CORES)</span>
+            <button class="btn" style="padding: 5px 14px; font-size: 13px; margin: 0;" onclick="buyRecovery(15)">구매</button>
+        </div>
+        <div class="shop-item">
+            <span style="color:#38bdf8">최대 수명 +1 (40 CORES)</span>
+            <button class="btn" style="padding: 5px 14px; font-size: 13px; margin: 0;" onclick="buyArmor(40)">구매</button>
+        </div>
+
+        <div class="shop-section-title">AVATAR SUITS</div>
         <div class="shop-item">
             <span style="color:#00ffcc">CYAN (기본)</span>
-            <button class="btn" style="padding: 5px 15px; font-size: 14px;" onclick="equipColor('#00ffcc')">장착</button>
+            <button class="btn" style="padding: 5px 14px; font-size: 13px; margin: 0;" onclick="equipColor('#00ffcc')">장착</button>
         </div>
         <div class="shop-item">
             <span style="color:#ff00ff">MAGENTA (20 CORES)</span>
-            <button class="btn" style="padding: 5px 15px; font-size: 14px;" onclick="buyColor('#ff00ff', 20)">구매</button>
+            <button class="btn" style="padding: 5px 14px; font-size: 13px; margin: 0;" onclick="buyColor('#ff00ff', 20)">구매</button>
         </div>
         <div class="shop-item">
             <span style="color:#ffd700">GOLD (50 CORES)</span>
-            <button class="btn" style="padding: 5px 15px; font-size: 14px;" onclick="buyColor('#ffd700', 50)">구매</button>
+            <button class="btn" style="padding: 5px 14px; font-size: 13px; margin: 0;" onclick="buyColor('#ffd700', 50)">구매</button>
         </div>
         
-        <button class="btn" style="margin-top: 20px;" onclick="switchScreen('start-screen')">BACK</button>
+        <button class="btn" style="margin-top: 14px;" onclick="closeShop()">BACK</button>
     </div>
 
+    <!-- 4. 게임 오버 화면 -->
+    <div id="gameover-screen" class="screen">
+        <h1>SYSTEM OFFLINE</h1>
+        <h2 style="color: #94a3b8; margin-bottom: 6px; font-size: 16px;">[ 수명이 모두 소진되었습니다 ]</h2>
+        <div class="gameover-stats">
+            <div>도달 구역 <span class="val" id="go-stage">SEC-01</span></div>
+            <div>원인 <span class="val-red" id="go-reason">독가스 노출</span></div>
+            <div>해결한 퀴즈 <span class="val" id="go-solved">0개</span></div>
+            <div>보유 코어 <span class="val-gold" id="go-coins">0</span></div>
+        </div>
+        <button class="btn btn-danger" onclick="retryStage()">RETRY SECTOR</button>
+        <button class="btn" onclick="restartAll()">RESTART SEC-01</button>
+        <button class="btn" style="padding: 10px 28px; font-size: 14px;" onclick="goToMenu()">MAIN MENU</button>
+    </div>
+
+    <!-- 5. 게임 화면 -->
     <div id="game-screen" class="screen">
         <div id="game-ui">
             <div id="hud">
-                <span id="stage-display">SEC-01</span>
-                <span id="coin-display" style="color:#ffd700;">CORES: 0</span>
+                <div class="hud-left">
+                    <span id="stage-display">SEC-01</span>
+                    <span id="hp-display" title="수명"></span>
+                </div>
+                <div class="hud-right">
+                    <span id="coin-display" style="color:#ffd700;">💎 0</span>
+                    <button class="hud-mini-btn" onclick="openShop('game-screen')">SHOP</button>
+                    <button class="hud-mini-btn" onclick="goToMenu()">MENU</button>
+                </div>
             </div>
 
             <div id="quiz-popup">
-                <h3 id="quiz-title" style="color: #ff00ff; margin-top:0;">⚠️ HAZARD DETECTED</h3>
-                <p id="quiz-desc" style="background:none; border:none; padding:0; text-align:center; font-size:16px;">장애물 돌파를 위한 화학 물질은?</p>
+                <div class="quiz-timer-header">
+                    <span>TIME LIMIT</span>
+                    <span id="quiz-timer-text">15.0s</span>
+                </div>
+                <div class="quiz-timer-wrap">
+                    <div id="quiz-timer-bar"></div>
+                </div>
+                <h3 id="quiz-title" style="color: #ff00ff; margin-top:0; margin-bottom: 10px;">⚠️ HAZARD DETECTED</h3>
+                <p id="quiz-desc" style="background:none; border:none; padding:0; text-align:center; font-size:15px; margin: 0 0 10px;">장애물 돌파를 위한 화학 물질은?</p>
                 <div id="quiz-options"></div>
                 <div id="quiz-feedback"></div>
             </div>
 
             <div id="canvas-wrapper">
+                <div id="danger-vignette"></div>
                 <div id="canvas-toast"></div>
                 <canvas id="gameCanvas" width="480" height="480"></canvas>
             </div>
@@ -292,13 +467,59 @@
     </div>
 
     <script>
+        let shopReturnScreen = 'start-screen';
+        let inGame = false;
+
         function switchScreen(id) {
             document.querySelectorAll('.screen').forEach(el => el.classList.remove('active-screen'));
             document.getElementById(id).classList.add('active-screen');
-            if (id === 'shop-screen') document.getElementById('shop-coin-display').innerText = `CORES: ${coins}`;
+            inGame = (id === 'game-screen');
+            if (id === 'shop-screen') updateShopUI();
         }
 
-        // 간단한 Web Audio 효과음 (외부 파일 불필요)
+        function openShop(returnTo) {
+            shopReturnScreen = returnTo;
+            resetKeys();
+            document.getElementById('shop-msg').innerText = '';
+            document.getElementById('shop-msg').className = '';
+            if (returnTo === 'game-screen') {
+                // 퀴즈 중에는 상점 진입 차단 (꼼수 방지)
+                if (isQuizActive || isStageTransitioning || isGameOver) return;
+            }
+            switchScreen('shop-screen');
+        }
+
+        function closeShop() {
+            switchScreen(shopReturnScreen);
+            if (shopReturnScreen === 'game-screen') {
+                lastFrameTime = performance.now();
+                updateHUD();
+            }
+        }
+
+        function goToMenu() {
+            stopQuizTimer();
+            isQuizActive = false;
+            quizLocked = false;
+            isStageTransitioning = false;
+            isGameOver = false;
+            resetKeys();
+            document.getElementById('quiz-popup').style.display = 'none';
+            switchScreen('start-screen');
+        }
+
+        function showShopMsg(msg, isError = false) {
+            const el = document.getElementById('shop-msg');
+            el.innerText = msg;
+            el.className = isError ? 'err' : '';
+        }
+
+        function updateShopUI() {
+            document.getElementById('shop-coin-display').innerText = `CORES: ${coins}`;
+            document.getElementById('shop-hp-display').innerText = `HP: ${hp} / ${maxHp}`;
+        }
+
+        // 간단한 Web Audio 효과음
         let audioCtx = null;
         function playTone(freq, duration, type = 'sine', startOffset = 0, volume = 0.08) {
             try {
@@ -326,6 +547,16 @@
             playTone(220, 0.18, 'sawtooth', 0, 0.07);
             playTone(165, 0.28, 'sawtooth', 0.12, 0.07);
         }
+        function sfxDamage() {
+            playTone(190, 0.12, 'square', 0, 0.07);
+            playTone(130, 0.22, 'sawtooth', 0.08, 0.08);
+        }
+        function sfxGameOver() {
+            playTone(293.66, 0.18, 'sawtooth', 0, 0.08);
+            playTone(261.63, 0.18, 'sawtooth', 0.18, 0.08);
+            playTone(220.00, 0.22, 'sawtooth', 0.36, 0.08);
+            playTone(146.83, 0.55, 'sawtooth', 0.58, 0.09);
+        }
         function sfxCoin() {
             playTone(880, 0.09, 'sine', 0, 0.08);
             playTone(1174.66, 0.15, 'sine', 0.07, 0.09);
@@ -337,14 +568,35 @@
             playTone(1046.5, 0.3, 'triangle', 0.24, 0.12);
         }
 
+        // 게임 상태 변수
         let coins = 0;
+        let hp = 3;
+        let maxHp = 3;
+        const MAX_HP_CAP = 5;
+        let solvedQuizzes = 0;
         let currentStageIndex = 0;
         let ownedColors = ['#00ffcc'];
         let gameLoopStarted = false;
         let isStageTransitioning = false;
+        let isGameOver = false;
         let toastTimer = null;
 
-        // 시각 효과 상태 저장소
+        // 퀴즈 타이머 변수
+        const QUIZ_TIME_LIMIT = 15; // 초
+        let quizTimerInterval = null;
+        let quizStartTime = 0;
+
+        // 방전 함정 & 무적 타이머
+        const TRAP_SAFE = 2.2;
+        const TRAP_WARN = 1.0;
+        const TRAP_ACTIVE = 1.0;
+        const TRAP_CYCLE = TRAP_SAFE + TRAP_WARN + TRAP_ACTIVE;
+        let trapTiles = []; // { r, c, phase }
+        let trapClock = 0;
+        let invulnTimer = 0;
+        let lastFrameTime = performance.now();
+
+        // 시각 효과 저장소
         let particles = [];
         let shockwaves = [];
         let floatingTexts = [];
@@ -488,27 +740,147 @@
         setupDpad("btn-up", "ArrowUp"); setupDpad("btn-down", "ArrowDown");
         setupDpad("btn-left", "ArrowLeft"); setupDpad("btn-right", "ArrowRight");
 
-        function equipColor(c) { colors[3] = c; alert("장착 완료!"); }
+        // 상점 기능 (색상 + 수명 회복 + 최대 수명 강화)
+        function equipColor(c) {
+            colors[3] = c;
+            sfxCoin();
+            showShopMsg("아바타 색상이 장착되었습니다!");
+        }
         function buyColor(c, p) {
-            if (ownedColors.includes(c)) { equipColor(c); }
-            else if (coins >= p) {
-                coins -= p; ownedColors.push(c); equipColor(c);
-                document.getElementById('shop-coin-display').innerText = `CORES: ${coins}`;
-            } else { alert("코어가 부족합니다."); }
+            if (ownedColors.includes(c)) {
+                equipColor(c);
+            } else if (coins >= p) {
+                coins -= p;
+                ownedColors.push(c);
+                colors[3] = c;
+                sfxCorrect();
+                updateShopUI();
+                updateHUD();
+                showShopMsg("새 슈트를 구매하고 장착했습니다!");
+            } else {
+                sfxWrong();
+                showShopMsg("코어가 부족합니다.", true);
+            }
+        }
+        function buyRecovery(price) {
+            if (hp >= maxHp) {
+                sfxWrong();
+                showShopMsg("이미 수명이 가득 차 있습니다.", true);
+                return;
+            }
+            if (coins < price) {
+                sfxWrong();
+                showShopMsg("코어가 부족합니다.", true);
+                return;
+            }
+            coins -= price;
+            hp++;
+            sfxCorrect();
+            updateShopUI();
+            updateHUD();
+            showShopMsg("수명이 +1 회복되었습니다!");
+        }
+        function buyArmor(price) {
+            if (maxHp >= MAX_HP_CAP) {
+                sfxWrong();
+                showShopMsg(`최대 수명 한도(${MAX_HP_CAP}칸)에 도달했습니다.`, true);
+                return;
+            }
+            if (coins < price) {
+                sfxWrong();
+                showShopMsg("코어가 부족합니다.", true);
+                return;
+            }
+            coins -= price;
+            maxHp++;
+            hp++;
+            sfxCorrect();
+            updateShopUI();
+            updateHUD();
+            showShopMsg(`최대 수명이 ${maxHp}칸으로 확장되었습니다!`);
+        }
+
+        // 스테이지별 방전 함정 생성 (시작점 바로 옆 제외, 일반 길 타일만 선택)
+        function buildTrapTiles(stageIdx) {
+            const candidates = [];
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (map[r][c] !== 0) continue;
+                    const distFromStart = Math.abs(r - startR) + Math.abs(c - startC);
+                    if (distFromStart >= 2) candidates.push({ r, c });
+                }
+            }
+            const desired = stageIdx < 3 ? 1 : (stageIdx < 9 ? 2 : 3);
+            const count = Math.min(desired, candidates.length);
+            const picked = [];
+            if (count > 0) {
+                const step = candidates.length / count;
+                for (let i = 0; i < count; i++) {
+                    const pickIdx = Math.min(candidates.length - 1, Math.floor(i * step + step * 0.5));
+                    picked.push({
+                        r: candidates[pickIdx].r,
+                        c: candidates[pickIdx].c,
+                        phase: i * 1.4
+                    });
+                }
+            }
+            trapTiles = picked;
+            trapClock = 0;
+        }
+
+        function getTrapState(trap) {
+            const t = (trapClock + trap.phase) % TRAP_CYCLE;
+            if (t < TRAP_SAFE) return 'safe';
+            if (t < TRAP_SAFE + TRAP_WARN) return 'warn';
+            return 'danger';
         }
 
         function startGame() {
+            if (hp <= 0) hp = maxHp;
             isQuizActive = false;
             quizLocked = false;
             isStageTransitioning = false;
+            isGameOver = false;
+            stopQuizTimer();
             resetKeys();
             document.getElementById("quiz-popup").style.display = "none";
             switchScreen('game-screen');
             loadStage(currentStageIndex);
+            lastFrameTime = performance.now();
             if (!gameLoopStarted) {
                 gameLoopStarted = true;
                 requestAnimationFrame(gameLoop);
             }
+        }
+
+        function retryStage() {
+            hp = maxHp;
+            isGameOver = false;
+            isQuizActive = false;
+            quizLocked = false;
+            isStageTransitioning = false;
+            stopQuizTimer();
+            resetKeys();
+            document.getElementById("quiz-popup").style.display = "none";
+            switchScreen('game-screen');
+            loadStage(currentStageIndex);
+            lastFrameTime = performance.now();
+        }
+
+        function restartAll() {
+            hp = maxHp;
+            currentStageIndex = 0;
+            solvedQuizzes = 0;
+            isGameOver = false;
+            isQuizActive = false;
+            quizLocked = false;
+            isStageTransitioning = false;
+            stopQuizTimer();
+            resetKeys();
+            document.getElementById("quiz-popup").style.display = "none";
+            switchScreen('game-screen');
+            loadStage(0);
+            lastFrameTime = performance.now();
         }
 
         function loadStage(idx) {
@@ -519,8 +891,10 @@
                 setTimeout(() => {
                     isStageTransitioning = false;
                     currentStageIndex = 0;
+                    hp = maxHp;
+                    solvedQuizzes = 0;
                     switchScreen('start-screen');
-                }, 1800);
+                }, 1900);
                 return;
             }
             map = [];
@@ -534,11 +908,13 @@
                 }
                 map.push(row);
             }
+            buildTrapTiles(idx);
             player.c = player.tc = startC;
             player.r = player.tr = startR;
             player.x = startC * tileSize;
             player.y = startR * tileSize;
             player.moving = false;
+            invulnTimer = 0.8;
             particles = [];
             shockwaves = [];
             floatingTexts = [];
@@ -547,12 +923,72 @@
             updateHUD();
         }
 
-        function updateHUD() { document.getElementById('coin-display').innerText = `CORES: ${coins}`; }
+        function updateHUD() {
+            document.getElementById('coin-display').innerText = `💎 ${coins}`;
+            const hpEl = document.getElementById('hp-display');
+            let html = '';
+            for (let i = 0; i < maxHp; i++) {
+                if (i < hp) html += '<span class="heart-on">♥</span>';
+                else html += '<span class="heart-off">♡</span>';
+            }
+            hpEl.innerHTML = html;
+            if (hp === 1) hpEl.classList.add('low-hp');
+            else hpEl.classList.remove('low-hp');
+
+            const vignette = document.getElementById('danger-vignette');
+            if (hp === 1 && !isGameOver) vignette.classList.add('active');
+            else vignette.classList.remove('active');
+        }
+
+        function triggerGameOver(reason) {
+            isGameOver = true;
+            isQuizActive = false;
+            quizLocked = false;
+            stopQuizTimer();
+            resetKeys();
+            document.getElementById("quiz-popup").style.display = "none";
+            document.getElementById("go-stage").innerText = `SEC-${(currentStageIndex + 1).toString().padStart(2, '0')}`;
+            document.getElementById("go-reason").innerText = reason;
+            document.getElementById("go-solved").innerText = `${solvedQuizzes}개`;
+            document.getElementById("go-coins").innerText = `${coins}`;
+            sfxGameOver();
+            switchScreen('gameover-screen');
+        }
+
+        function applyDamage(reason, returnToStart = false, centerC = player.c, centerR = player.r) {
+            hp = Math.max(0, hp - 1);
+            updateHUD();
+            sfxDamage();
+            screenShake = 12;
+            triggerFlash('#ff3366', 0.34);
+            spawnParticles(centerC, centerR, ['#ff3366', '#ff00ff', '#ffa500'], 18, 1.0);
+            spawnFloatingText(centerC, centerR, "-1 HP", "#ff3366");
+
+            if (hp <= 0) {
+                isGameOver = true;
+                resetKeys();
+                showToast("✕ 수명 소진! SYSTEM OFFLINE", "error", 1200);
+                setTimeout(() => triggerGameOver(reason), 750);
+                return;
+            }
+
+            if (returnToStart) {
+                player.c = player.tc = startC;
+                player.r = player.tr = startR;
+                player.x = startC * tileSize;
+                player.y = startR * tileSize;
+                player.moving = false;
+                invulnTimer = 1.0;
+            } else {
+                invulnTimer = 1.5;
+            }
+            showToast(`✕ ${reason}! 수명 -1 (남은 ♥ ${hp})`, "error", 1600);
+        }
 
         function isVoid(c, r) { return (r < 0 || r >= 8 || c < 0 || c >= 8 || map[r][c] === 1); }
 
         function interact(c, r) {
-            if (isStageTransitioning) return;
+            if (isStageTransitioning || isGameOver) return;
             if (map[r][c] === 4) {
                 coins += 10;
                 map[r][c] = 0;
@@ -575,6 +1011,46 @@
                     currentStageIndex++;
                     loadStage(currentStageIndex);
                 }, 950);
+            }
+        }
+
+        // 퀴즈 타이머 제어
+        function startQuizTimer(correctText) {
+            stopQuizTimer();
+            quizStartTime = Date.now();
+            const bar = document.getElementById('quiz-timer-bar');
+            const text = document.getElementById('quiz-timer-text');
+            bar.style.width = '100%';
+            bar.classList.remove('urgent');
+            text.classList.remove('urgent');
+            text.innerText = `${QUIZ_TIME_LIMIT.toFixed(1)}s`;
+
+            quizTimerInterval = setInterval(() => {
+                if (!isQuizActive || quizLocked || !inGame) {
+                    stopQuizTimer();
+                    return;
+                }
+                const elapsed = (Date.now() - quizStartTime) / 1000;
+                const remain = Math.max(0, QUIZ_TIME_LIMIT - elapsed);
+                const pct = (remain / QUIZ_TIME_LIMIT) * 100;
+                bar.style.width = `${pct}%`;
+                text.innerText = `${remain.toFixed(1)}s`;
+
+                if (remain <= 5) {
+                    bar.classList.add('urgent');
+                    text.classList.add('urgent');
+                }
+                if (remain <= 0) {
+                    stopQuizTimer();
+                    handleQuizTimeout(correctText);
+                }
+            }, 60);
+        }
+
+        function stopQuizTimer() {
+            if (quizTimerInterval) {
+                clearInterval(quizTimerInterval);
+                quizTimerInterval = null;
             }
         }
 
@@ -615,11 +1091,44 @@
             });
 
             popup.style.display = "block";
+            startQuizTimer(q.a);
+        }
+
+        function handleQuizTimeout(correctText) {
+            if (quizLocked) return;
+            quizLocked = true;
+
+            const popup = document.getElementById("quiz-popup");
+            const title = document.getElementById("quiz-title");
+            const feedback = document.getElementById("quiz-feedback");
+            const allBtns = document.querySelectorAll("#quiz-options .quiz-btn");
+            allBtns.forEach(b => {
+                b.disabled = true;
+                if (b.dataset.correct === "true") b.classList.add("btn-correct");
+            });
+
+            popup.classList.add("wrong-state");
+            title.style.color = "#ff3366";
+            title.innerText = "⏱ TIME OVER";
+            feedback.className = "error";
+            const willDie = (hp - 1 <= 0);
+            feedback.innerText = willDie
+                ? `시간 초과! 정답: ${correctText}\n수명이 모두 소진되었습니다!`
+                : `시간 초과! 정답: ${correctText}\n수명 -1 / 시작 지점으로 복귀합니다.`;
+            sfxWrong();
+
+            setTimeout(() => {
+                popup.style.display = "none";
+                isQuizActive = false;
+                applyDamage("제한시간 초과", true, currentObs.c, currentObs.r);
+                resetKeys();
+            }, 1450);
         }
 
         function handleAnswer(clickedBtn, isCorrect, correctText) {
             if (quizLocked) return;
             quizLocked = true;
+            stopQuizTimer();
 
             const popup = document.getElementById("quiz-popup");
             const title = document.getElementById("quiz-title");
@@ -635,6 +1144,7 @@
                 feedback.className = "success";
                 feedback.innerText = "정답입니다! 독가스가 중화되어 길이 열립니다. (+5 CORES)";
                 sfxCorrect();
+                solvedQuizzes++;
 
                 setTimeout(() => {
                     popup.style.display = "none";
@@ -642,7 +1152,6 @@
                     coins += 5;
                     updateHUD();
 
-                    // 캔버스 파티클 + 충격파 + 떠오르는 텍스트 + 토스트
                     spawnParticles(currentObs.c, currentObs.r, ['#00ff66', '#00f3ff', '#ffd700', '#ffffff'], 24, 1.1);
                     spawnShockwave(currentObs.c, currentObs.r, '#00ff66', 65);
                     spawnFloatingText(currentObs.c, currentObs.r, "✓ 정답! +5", "#00ff66");
@@ -654,7 +1163,6 @@
                 }, 950);
             } else {
                 clickedBtn.classList.add("btn-wrong");
-                // 정답 보기도 함께 초록색으로 강조해 학습 유도
                 allBtns.forEach(b => {
                     if (b.dataset.correct === "true") b.classList.add("btn-correct");
                 });
@@ -662,33 +1170,39 @@
                 title.style.color = "#ff3366";
                 title.innerText = "✕ ACCESS DENIED";
                 feedback.className = "error";
-                feedback.innerText = `오답입니다! 정답: ${correctText}\n시작 지점으로 복귀합니다.`;
+                const willDie = (hp - 1 <= 0);
+                feedback.innerText = willDie
+                    ? `오답입니다! 정답: ${correctText}\n수명이 모두 소진되었습니다!`
+                    : `오답입니다! 정답: ${correctText}\n수명 -1 / 시작 지점으로 복귀합니다.`;
                 sfxWrong();
 
                 setTimeout(() => {
                     popup.style.display = "none";
-
-                    // 시작 지점으로 정확히 복귀 (좌표·그리드·이동상태 모두 초기화)
-                    player.c = player.tc = startC;
-                    player.r = player.tr = startR;
-                    player.x = startC * tileSize;
-                    player.y = startR * tileSize;
-                    player.moving = false;
-
-                    screenShake = 10;
-                    triggerFlash('#ff3366', 0.28);
-                    spawnParticles(startC, startR, ['#ff3366', '#ff00ff'], 14, 0.85);
-                    spawnFloatingText(startC, startR, "✕ 복귀", "#ff3366");
-                    showToast("✕ 오답! 시작 지점으로 복귀합니다", "error", 1600);
-
-                    resetKeys();
                     isQuizActive = false;
+                    applyDamage("독가스 노출(오답)", true, currentObs.c, currentObs.r);
+                    resetKeys();
                 }, 1450);
             }
         }
 
-        function updatePlayer() {
-            if (isQuizActive || isStageTransitioning || map.length === 0) return;
+        function checkTrapCollision() {
+            if (invulnTimer > 0 || isQuizActive || isStageTransitioning || isGameOver) return;
+            const centerC = Math.floor((player.x + tileSize / 2) / tileSize);
+            const centerR = Math.floor((player.y + tileSize / 2) / tileSize);
+            for (let i = 0; i < trapTiles.length; i++) {
+                const tr = trapTiles[i];
+                if (tr.c === centerC && tr.r === centerR && getTrapState(tr) === 'danger') {
+                    applyDamage("플라즈마 방전 피격", false, tr.c, tr.r);
+                    break;
+                }
+            }
+        }
+
+        function updateGame(dt) {
+            if (!inGame || isQuizActive || isStageTransitioning || isGameOver || map.length === 0) return;
+
+            trapClock += dt;
+            if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
 
             if (!player.moving) {
                 let dc = 0, dr = 0;
@@ -720,10 +1234,11 @@
                     player.y += Math.sign(dy) * player.speed;
                 }
             }
+
+            checkTrapCollision();
         }
 
         function updateAndDrawEffects() {
-            // 충격파 링
             for (let i = shockwaves.length - 1; i >= 0; i--) {
                 const s = shockwaves[i];
                 s.radius += (s.maxRadius - s.radius) * 0.14;
@@ -739,7 +1254,6 @@
                 ctx.restore();
             }
 
-            // 파티클
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
                 p.x += p.vx;
@@ -757,7 +1271,6 @@
                 ctx.restore();
             }
 
-            // 떠오르는 텍스트
             for (let i = floatingTexts.length - 1; i >= 0; i--) {
                 const ft = floatingTexts[i];
                 ft.y -= 1.0;
@@ -776,7 +1289,6 @@
                 ctx.restore();
             }
 
-            // 화면 전체 은은한 플래시 오버레이
             if (flashOverlay.alpha > 0.005) {
                 ctx.save();
                 ctx.globalAlpha = flashOverlay.alpha;
@@ -838,17 +1350,59 @@
                     }
                 }
             }
-            
-            const pSize = (tileSize * 0.7) / 8;
-            const offsetX = player.x + (tileSize - tileSize * 0.7) / 2;
-            const offsetY = player.y + (tileSize - tileSize * 0.7) / 2;
 
-            for (let r = 0; r < 8; r++) {
-                for (let c = 0; c < 8; c++) {
-                    const code = sprite[r][c];
-                    if (code !== 0) {
-                        ctx.fillStyle = colors[code];
-                        ctx.fillRect(offsetX + c*pSize, offsetY + r*pSize, pSize, pSize);
+            // 플라즈마 방전 함정 렌더링
+            for (let i = 0; i < trapTiles.length; i++) {
+                const tr = trapTiles[i];
+                const state = getTrapState(tr);
+                const tx = tr.c * tileSize, ty = tr.r * tileSize;
+                if (state === 'safe') {
+                    ctx.strokeStyle = "rgba(255, 165, 0, 0.35)";
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(tx + 8, ty + 8, tileSize - 16, tileSize - 16);
+                    ctx.fillStyle = "rgba(255, 165, 0, 0.25)";
+                    ctx.font = "11px monospace";
+                    ctx.textAlign = "center";
+                    ctx.fillText("GRID", tx + tileSize / 2, ty + tileSize / 1.85);
+                } else if (state === 'warn') {
+                    const blink = Math.floor(frameCount / 6) % 2 === 0;
+                    ctx.fillStyle = blink ? "rgba(255, 204, 0, 0.35)" : "rgba(255, 165, 0, 0.14)";
+                    ctx.fillRect(tx + 4, ty + 4, tileSize - 8, tileSize - 8);
+                    ctx.strokeStyle = "#ffcc00";
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(tx + 4, ty + 4, tileSize - 8, tileSize - 8);
+                    ctx.fillStyle = "#ffcc00";
+                    ctx.font = "bold 18px monospace";
+                    ctx.textAlign = "center";
+                    ctx.fillText("!", tx + tileSize / 2, ty + tileSize / 1.55);
+                } else {
+                    const flicker = Math.floor(frameCount / 3) % 2 === 0;
+                    ctx.fillStyle = flicker ? "rgba(255, 51, 102, 0.55)" : "rgba(255, 0, 128, 0.38)";
+                    ctx.fillRect(tx + 2, ty + 2, tileSize - 4, tileSize - 4);
+                    ctx.strokeStyle = "#ff3366";
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(tx + 3, ty + 3, tileSize - 6, tileSize - 6);
+                    ctx.fillStyle = "#fff";
+                    ctx.font = "22px Arial";
+                    ctx.textAlign = "center";
+                    ctx.fillText("⚡", tx + tileSize / 2, ty + tileSize / 1.5);
+                }
+            }
+
+            // 무적 상태일 때 캐릭터 깜빡임
+            const skipPlayer = invulnTimer > 0 && Math.floor(frameCount / 4) % 2 === 0;
+            if (!skipPlayer) {
+                const pSize = (tileSize * 0.7) / 8;
+                const offsetX = player.x + (tileSize - tileSize * 0.7) / 2;
+                const offsetY = player.y + (tileSize - tileSize * 0.7) / 2;
+
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        const code = sprite[r][c];
+                        if (code !== 0) {
+                            ctx.fillStyle = colors[code];
+                            ctx.fillRect(offsetX + c*pSize, offsetY + r*pSize, pSize, pSize);
+                        }
                     }
                 }
             }
@@ -857,8 +1411,10 @@
             ctx.restore();
         }
 
-        function gameLoop() {
-            updatePlayer();
+        function gameLoop(now) {
+            const dt = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
+            lastFrameTime = now;
+            updateGame(dt);
             drawMap();
             requestAnimationFrame(gameLoop);
         }
