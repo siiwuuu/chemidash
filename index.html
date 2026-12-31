@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ChemiDash: Escape the Lab</title>
+    <style>
+        /* ============================
+           CSS (디자인 및 네온 스타일)
+           ============================ */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0b0f19; /* 깊은 네이비 배경 (사이버펑크 느낌) */
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: none; /* 모바일/패드에서 스크롤 방지 */
+            overflow: hidden;
+        }
+
+        #game-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 캔버스 (게임 맵) 네온 효과 */
+        #gameCanvas {
+            background-color: #151b29;
+            border: 2px solid #00f3ff;
+            box-shadow: 0 0 15px #00f3ff, inset 0 0 10px #00f3ff;
+            border-radius: 8px;
+        }
+
+        /* 모바일/아이패드 가상 방향키 (D-pad) */
+        #d-pad {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .horizontal-btns {
+            display: flex;
+            gap: 60px;
+        }
+
+        .dir-btn {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(0, 243, 255, 0.1);
+            border: 1px solid #00f3ff;
+            color: #00f3ff;
+            font-size: 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 0 8px #00f3ff;
+            transition: background-color 0.1s;
+        }
+
+        .dir-btn:active {
+            background-color: rgba(0, 243, 255, 0.5);
+            box-shadow: 0 0 15px #00f3ff;
+        }
+
+        /* 퀴즈 팝업창 (현재는 숨김 처리) */
+        #quiz-popup {
+            position: absolute;
+            top: 50px;
+            width: 80%;
+            max-width: 320px;
+            background: rgba(11, 15, 25, 0.95);
+            border: 2px solid #ff00ff; /* 마젠타색 네온 장애물 경고 느낌 */
+            box-shadow: 0 0 20px #ff00ff;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            z-index: 10;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- 퀴즈 팝업 UI (나중에 자바스크립트로 제어) -->
+        <div id="quiz-popup" class="hidden">
+            <h2 id="quiz-question" style="color: #ff00ff; text-shadow: 0 0 5px #ff00ff;">[경고] 산성 가스 감지!</h2>
+            <p>이 가스를 중화시키기 위해 필요한 물질은?</p>
+            <div id="quiz-options">
+                <!-- 옵션 버튼들이 들어갈 자리 -->
+            </div>
+        </div>
+
+        <!-- 게임 캔버스 (아바타가 돌아다닐 맵) -->
+        <canvas id="gameCanvas" width="350" height="400"></canvas>
+
+        <!-- 모바일 및 아이패드용 터치 방향키 -->
+        <div id="d-pad">
+            <button class="dir-btn" id="btn-up">▲</button>
+            <div class="horizontal-btns">
+                <button class="dir-btn" id="btn-left">◀</button>
+                <button class="dir-btn" id="btn-right">▶</button>
+            </div>
+            <button class="dir-btn" id="btn-down">▼</button>
+        </div>
+    </div>
+
+    <script>
+        /* ============================
+           JavaScript (게임 로직 및 조작)
+           ============================ */
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // 주인공 아바타 설정
+        const player = {
+            x: 165,
+            y: 180,
+            width: 20,
+            height: 20,
+            speed: 3.5, // 이동 속도
+            dx: 0,
+            dy: 0,
+            color: "#00ffcc" // 사이버펑크 민트색
+        };
+
+        // 키보드 눌림 상태를 추적하는 객체
+        const keys = {
+            ArrowUp: false,
+            ArrowDown: false,
+            ArrowLeft: false,
+            ArrowRight: false,
+            w: false, a: false, s: false, d: false
+        };
+
+        // PC 키보드 이벤트 리스너
+        window.addEventListener("keydown", (e) => {
+            if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
+        });
+        window.addEventListener("keyup", (e) => {
+            if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
+        });
+
+        // 모바일/아이패드 가상 방향키 이벤트 리스너 함수
+        const setupDpad = (id, key) => {
+            const btn = document.getElementById(id);
+            // 마우스 조작 (PC 테스트용)
+            btn.addEventListener("mousedown", () => keys[key] = true);
+            btn.addEventListener("mouseup", () => keys[key] = false);
+            btn.addEventListener("mouseleave", () => keys[key] = false);
+            // 터치 조작 (모바일/아이패드용)
+            btn.addEventListener("touchstart", (e) => { e.preventDefault(); keys[key] = true; });
+            btn.addEventListener("touchend", (e) => { e.preventDefault(); keys[key] = false; });
+        };
+
+        // D-pad 버튼 연결
+        setupDpad("btn-up", "ArrowUp");
+        setupDpad("btn-down", "ArrowDown");
+        setupDpad("btn-left", "ArrowLeft");
+        setupDpad("btn-right", "ArrowRight");
+
+        // 플레이어 이동 계산 함수
+        function movePlayer() {
+            player.dx = 0;
+            player.dy = 0;
+
+            // 상하좌우 부드러운 이동
+            if (keys.ArrowUp || keys.w) player.dy = -player.speed;
+            if (keys.ArrowDown || keys.s) player.dy = player.speed;
+            if (keys.ArrowLeft || keys.a) player.dx = -player.speed;
+            if (keys.ArrowRight || keys.d) player.dx = player.speed;
+
+            // 대각선 이동 시 속도 보정 (선택 사항이지만 넣으면 더 자연스러움)
+            if (player.dx !== 0 && player.dy !== 0) {
+                player.dx *= 0.707;
+                player.dy *= 0.707;
+            }
+
+            player.x += player.dx;
+            player.y += player.dy;
+
+            // 화면 밖으로 나가지 않도록 벽(경계) 처리
+            if (player.x < 0) player.x = 0;
+            if (player.y < 0) player.y = 0;
+            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+            if (player.y + player.height > canvas.height) player.y = canvas.height - player.height;
+        }
+
+        // 화면 렌더링 함수
+        function draw() {
+            // 화면 지우기 (잔상 제거)
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 아바타 그리기 (빛나는 네온 효과)
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = player.color;
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            ctx.shadowBlur = 0; // 다른 거 그릴 때 영향 안 주도록 초기화
+        }
+
+        // 게임 루프 (초당 약 60프레임으로 끊김 없이 실행)
+        function gameLoop() {
+            movePlayer();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 게임 루프 시작!
+        gameLoop();
+    </script>
+</body>
+</html>
